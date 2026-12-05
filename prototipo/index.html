@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emendas Impositivas - Câmara Municipal de Cardoso (protótipo)</title>
+<style>
+/* Protótipo acadêmico - visual inspirado no portal da Câmara Municipal de Cardoso */
+body{margin:0;font-family:Poppins,"Segoe UI",Arial,sans-serif;font-size:15px;color:#222;background:#f5f6f8}
+a{color:#0b6fbf}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.in{max-width:1080px;margin:0 auto;padding:0 16px}
+.top{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.top .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}
+.logo{line-height:1.05;color:#666;text-transform:uppercase;text-decoration:none}
+.logo .l1{font-size:13px;letter-spacing:.03em}
+.logo .l2{font-size:24px;font-weight:700;color:#5a5a5a}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toplink{background:#fff;color:#0b6fbf;border:1px solid #0b6fbf;border-radius:6px;padding:8px 14px;min-height:44px;font-weight:600}
+.toplink.on{background:#0b6fbf;color:#fff}
+.userbox{font-size:13px;color:#555;margin-right:6px;text-align:right;line-height:1.2}
+.ptitle{display:flex;align-items:center;gap:14px;margin:26px 0 6px}
+.ptitle .ib{width:52px;height:52px;border-radius:8px;background:#eef0f3;display:flex;align-items:center;justify-content:center;flex:none}
+.ptitle .ib svg{width:26px;height:26px;stroke:#0b6fbf}
+.ptitle h1{font-size:26px;margin:0;color:#111}
+.who{font-size:14px;color:#555;margin:0 0 16px}
+main.in{padding-bottom:34px}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 12px}
+.sub{color:#555;font-size:14px;margin:0 0 15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 20px;border:1px solid #0b6fbf;border-radius:6px;background:#fff;color:#0b6fbf;font-weight:600;text-decoration:none}
+.btn.primary{background:#0b6fbf;color:#fff}
+.btn.ghost{border-color:#bbb;color:#333}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:#fff;border:2px solid transparent;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:22px 16px;color:#111;font-weight:600;font-size:17px;min-height:170px}
+.tile svg{width:30px;height:30px;stroke:#fff;padding:18px;background:#0b6fbf;border-radius:8px;box-sizing:content-box}
+.tile small{font-weight:400;font-size:13px;color:#555}
+.tile.primary{border-color:#0b6fbf}
+.tile:hover{border-color:#0b6fbf}
+.card{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px}
+.form{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.form .full{grid-column:1/-1}
+.field{margin-bottom:14px}
+label{display:block;font-weight:600;margin-bottom:5px}
+.req{color:#c00}
+input,select,textarea{width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid #999;border-radius:6px;background:#fff;color:#222}
+textarea{min-height:70px;resize:vertical}
+.invalid{border:2px solid #c00;background:#fff4f4}
+.err{display:flex;gap:6px;align-items:center;color:#c00;font-size:14px;font-weight:600;margin-top:4px}
+.hint{font-size:13px;color:#555;margin-top:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.alert{display:flex;gap:8px;align-items:center;padding:12px 16px;margin-bottom:15px;border-radius:6px;border:1px solid;font-weight:600}
+.alert.ok{background:#e7f5ea;border-color:#7cbf8a;color:#1d5e2a}
+.alert.bad{background:#fdecec;border-color:#e09a9a;color:#a00}
+.alert.info{background:#eaf3fc;border-color:#9cc3ea;color:#0a4f8a}
+.badge{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.s-concluida{background:#e3f4e6;color:#1d6b2e}
+.s-execucao{background:#fff1d1;color:#7a5300}
+.s-naoiniciada{background:#eceef2;color:#3d4656}
+.s-impedida{background:#fde7e7;color:#9b1c1c}
+.p-admin{background:#e8eefc;color:#1d3f99}
+.p-servidor{background:#eceef2;color:#3d4656}
+.p-inativo{background:#fde7e7;color:#9b1c1c}
+.p-ativo{background:#e3f4e6;color:#1d6b2e}
+.filters{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.filters .field{flex:1;min-width:170px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px;display:flex;gap:14px;align-items:center}
+.kpi .ki{width:48px;height:48px;border-radius:8px;background:#0b6fbf;display:flex;align-items:center;justify-content:center;flex:none}
+.kpi .ki svg{width:24px;height:24px;stroke:#fff}
+.kpi .kv{font-size:24px;font-weight:700;color:#111;line-height:1.1}
+.kpi .kl{font-size:13px;color:#555}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.chart .row{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
+.chart .lab{font-weight:600;font-size:13px;line-height:1.25}
+.chart .track{background:#eef0f3;border-radius:6px;height:26px;position:relative}
+.chart .fill{height:100%;border-radius:6px;background:#0b6fbf;min-width:3px}
+.chart .val{font-size:13px;color:#333;margin-top:3px}
+.chart .fill.concluida{background:#2e8b45}.chart .fill.execucao{background:#c98a00}.chart .fill.naoiniciada{background:#7b8494}.chart .fill.impedida{background:#c03535}
+.chart .note{font-size:12px;color:#666;margin-top:6px}
+.tablebox{overflow-x:auto;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse;background:#fff}
+caption{text-align:left;font-weight:600;padding:12px 12px 6px;background:#fff}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;font-size:14px;border-bottom:1px solid #e4e6ea}
+th{background:#0b6fbf;color:#fff;font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;background:#f3f6fa}
+.thbtn{background:none;border:0;color:#fff;font-weight:600;padding:0;min-height:0;font-size:14px}
+.login{max-width:420px;margin:0 auto}
+.upd{display:flex;gap:6px}
+.upd select{width:auto;min-width:150px}
+.pager{display:flex;justify-content:center;align-items:center;gap:15px;margin-top:15px}
+.pager button{min-width:44px;min-height:44px;border:1px solid #bbb;background:#fff;border-radius:6px;font-size:18px}
+.pager button:disabled{opacity:.4;cursor:default}
+.split{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+.split .form{grid-template-columns:1fr}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:6px;min-height:32px;border:0;background:#eef0f3;border-radius:4px;padding:4px 8px;font-size:13px}
+.err403{text-align:center;padding:40px 20px}
+footer{background:#333;color:#eee;font-size:14px}
+footer .in{padding-top:22px;padding-bottom:12px}
+footer p{margin:0 0 6px}
+footer .ic{color:#4da3ff;display:inline-block;width:20px}
+footer .copy{border-top:1px solid #555;margin-top:14px;padding-top:12px;color:#bbb;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:#9fc9f5}
+@media (max-width:820px){.charts,.split,.form{grid-template-columns:1fr}.hide-m{display:none}.ptitle h1{font-size:21px}.chart .row{grid-template-columns:1fr;gap:4px}th,td{padding:8px 6px;font-size:13px}td .badge{white-space:normal;padding:3px 7px;font-size:12px}.userbox{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<footer><div class="in">
+<p><span class="ic">&#9742;</span>Telefone: (17) 3466-3219</p>
+<p><span class="ic">&#9993;</span>E-mail: camara@camaracardoso.sp.gov.br</p>
+<p><span class="ic">&#9873;</span>Endereço: Rua Angelo Moretin, 1753 - Centro - Cardoso/SP</p>
+<p><span class="ic">&#9719;</span>Atendimento: segunda a sexta-feira, das 09:00 às 17:00</p>
+<div class="copy"><span>Protótipo acadêmico – Projeto de Software · ADS UNIFRAN · Carol de Souza</span><span>Emendas 2026: dados públicos do portal da Câmara · Usuários de demonstração · <a href="#" onclick="resetar();return false">restaurar dados iniciais</a></span></div>
+</div></footer>
+
+<script>
+/* =========================================================
+   Protótipo - Controle e Transparência das Emendas Impositivas
+   Câmara Municipal de Cardoso | Experiência Prática - ADS UNIFRAN
+   Os dados ficam salvos apenas neste navegador (localStorage).
+   ========================================================= */
+
+// Vereadores autores das emendas impositivas de 2026 (fonte: portal da Câmara)
+const VEREADORES = ["Alex Mendes Borges","Antonio Carlos Pinheiro Parpinelli","Fagner Bruno Aguiar Alves","Leandro de Almeida Donato","Marcio Antonio da Silva","Marta Cristina de Assunção","Paulo César Prioto Ramos","Ricardo Alexandre Pansani","Rogério Pinheiro da Silva"];
+const AREAS = ["Saúde","Assistência social","Esporte","Educação","Infraestrutura","Cultura","Outra"];
+const SITUACOES = {
+  naoiniciada:{txt:"Não iniciada", ico:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="8.5"/></svg>'},
+  execucao:   {txt:"Em execução",  ico:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></svg>'},
+  concluida:  {txt:"Concluída",    ico:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5l5 5L20 6.5"/></svg>'},
+  impedida:   {txt:"Impedida",     ico:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9.5"/><path d="M5.5 18.5l13-13"/></svg>'}
+};
+const PORTAL = "https://camaracardoso.sp.gov.br/?pag=T0RnPU9EZz1PVEU9T0dFPU9UYz1PVEE9T0dFPU9UZz1PV009=&idtipo=103&id=";
+// Emendas impositivas de 2026 publicadas no portal da Câmara Municipal de Cardoso (consulta em 05/12/2026).
+// O valor consta apenas no arquivo PDF de cada emenda: fica "não informado" até o servidor cadastrar.
+// Valores conferidos nos documentos oficiais de cada emenda (PDF), apresentadas em 08/10/2026 ao PL nº 79/2026 (LOA - exercício 2027).
+const EMENDAS_EXEMPLO = [
+  {numero:"0001-2026",autores:["Leandro de Almeida Donato"],valor:38909.14,area:"Saúde",beneficiario:"UBS de Vila Alves",finalidade:"Aquisição de mobiliário e equipamentos para a unidade de saúde",idPortal:360,paginas:33},
+  {numero:"0002-2026",autores:["Antonio Carlos Pinheiro Parpinelli"],valor:42259.74,area:"Saúde",beneficiario:"ESF São João do Marinheiro",finalidade:"Aquisição de mobiliário e equipamentos para a unidade de saúde",idPortal:367,paginas:31},
+  {numero:"0003-2026",autores:["Paulo César Prioto Ramos","Marcio Antonio da Silva","Marta Cristina de Assunção","Ricardo Alexandre Pansani","Alex Mendes Borges","Leandro de Almeida Donato"],valor:109000,area:"Assistência social",beneficiario:"Lar São Vicente de Paulo de Cardoso",finalidade:"Transferência de capital para máquina de lavar roupas industrial e extrator/centrífuga industrial (Termo de Fomento)",idPortal:368,paginas:129},
+  {numero:"0004-2026",autores:["Marcio Antonio da Silva"],valor:21129.87,area:"Saúde",beneficiario:"UBS de Vila Progresso",finalidade:"Aquisição de mobiliário e equipamentos para a unidade de saúde",idPortal:369,paginas:25},
+  {numero:"0005-2026",autores:["Fagner Bruno Aguiar Alves","Rogério Pinheiro da Silva"],valor:56389.61,area:"Saúde",beneficiario:"ESF de Vila Urias de Paula",finalidade:"Aquisição de mobiliário e equipamentos para a unidade de saúde",idPortal:370,paginas:32},
+  {numero:"0006-2026",autores:["Rogério Pinheiro da Silva","Fagner Bruno Aguiar Alves"],valor:28129.87,area:"Esporte",beneficiario:"Atividades esportivas do Município (categorias de base)",finalidade:"Aquisição de materiais e itens esportivos",idPortal:371,paginas:41},
+  {numero:"0007-2026",autores:["Marta Cristina de Assunção"],valor:21129.87,area:"Saúde",beneficiario:"Centro de Saúde II \"Dr. Danilo A. V. de Medeiros\"",finalidade:"Aquisição de mobiliário e equipamentos para a unidade de saúde",idPortal:372,paginas:25},
+  {numero:"0008-2026",autores:["Ricardo Alexandre Pansani"],valor:21129.87,area:"Saúde",beneficiario:"Laboratório de Análises Clínicas Municipal, ESFs e demais unidades de saúde",finalidade:"Aquisição de mobiliário e equipamentos de saúde",idPortal:373,paginas:25},
+  {numero:"0009-2026",autores:["Paulo César Prioto Ramos","Alex Mendes Borges"],valor:42259.74,area:"Saúde",beneficiario:"ESF Vila Santos Reis",finalidade:"Aquisição de mobiliário e equipamentos para a unidade de saúde",idPortal:374,paginas:33}
+].map(x=>({...x, exercicio:2027, data:"2026-10-08", situacao:"naoiniciada", atualizado:"2026-12-05",
+           pdf:{origem:"pasta", caminho:"../dados_iniciais/pdfs/emenda_"+x.numero+".pdf", nome:"emenda_"+x.numero+".pdf", paginas:x.paginas}}));
+const USUARIOS_EXEMPLO = [
+  {nome:"Administrador do Sistema", email:"admin@exemplo.com", senha:"admin1234", perfil:"admin"},
+  {nome:"Servidor Exemplo", email:"servidor@exemplo.com", senha:"demo1234", perfil:"servidor"}
+];
+
+const MAX_TENTATIVAS = 5, BLOQUEIO_MIN = 15, SESSAO_MIN = 30;
+let db = {emendas:[], usuarios:[], tentativas:{}};
+let sessao = null;
+let msgPendente = null; // mensagem a mostrar na próxima tela de login
+
+/* ---------- Persistência ---------- */
+function ler(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function gravar(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function salvar(){ gravar("cardoso_emendas_v3", db.emendas); gravar("cardoso_usuarios", db.usuarios); gravar("cardoso_tentativas", db.tentativas); }
+function lerSessao(){ try{ return JSON.parse(sessionStorage.getItem("cardoso_sessao")); }catch(e){ return null; } }
+function gravarSessao(s){ try{ s ? sessionStorage.setItem("cardoso_sessao", JSON.stringify(s)) : sessionStorage.removeItem("cardoso_sessao"); }catch(e){} }
+
+/* ---------- Senhas: hash PBKDF2-SHA256 com salt (nunca texto simples) ---------- */
+function hex(buf){ return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+async function gerarHash(senha, salt){
+  salt = salt || hex(crypto.getRandomValues(new Uint8Array(16)));
+  if(window.crypto && crypto.subtle){
+    const chave = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({name:"PBKDF2", salt:new TextEncoder().encode(salt), iterations:100000, hash:"SHA-256"}, chave, 256);
+    return "pbkdf2_sha256$100000$"+salt+"$"+hex(bits);
+  }
+  return "sem-suporte$"+salt+"$"+btoa(unescape(encodeURIComponent(senha))); // só se o navegador não tiver Web Crypto
+}
+async function conferirSenha(senha, hash){
+  const p = hash.split("$");
+  if(p[0]==="pbkdf2_sha256") return (await gerarHash(senha, p[2])) === hash;
+  return (await gerarHash(senha, p[1])) === hash;
+}
+
+async function iniciarDados(){
+  db.emendas = ler("cardoso_emendas_v3") || JSON.parse(JSON.stringify(EMENDAS_EXEMPLO));
+  db.tentativas = ler("cardoso_tentativas") || {};
+  db.usuarios = ler("cardoso_usuarios");
+  if(!db.usuarios){
+    db.usuarios = [];
+    for(const u of USUARIOS_EXEMPLO) db.usuarios.push({nome:u.nome, email:u.email, perfil:u.perfil, ativo:true, senhaHash: await gerarHash(u.senha), criadoEm:hoje(), ultimoAcesso:null});
+  }
+  salvar();
+  sessao = lerSessao();
+}
+async function resetar(){
+  if(!confirm("Restaurar os dados iniciais? As emendas e usuários criados neste navegador serão apagados.")) return;
+  try{ ["cardoso_emendas_v3","cardoso_usuarios","cardoso_tentativas"].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  await limparPDFs();
+  gravarSessao(null); sessao=null;
+  await iniciarDados(); ir("#painel"); render();
+}
+
+/* ---------- Arquivos PDF enviados (IndexedDB: suporta arquivos grandes) ---------- */
+const MAX_PDF_MB = 40;
+function abrirBanco(){ return new Promise((ok,erro)=>{ const r = indexedDB.open("cardoso_documentos",1); r.onupgradeneeded=()=>r.result.createObjectStore("pdfs"); r.onsuccess=()=>ok(r.result); r.onerror=()=>erro(r.error); }); }
+async function gravarPDF(chave, arquivo){ const b = await abrirBanco(); return new Promise((ok,erro)=>{ const t=b.transaction("pdfs","readwrite"); t.objectStore("pdfs").put(arquivo, chave); t.oncomplete=()=>ok(); t.onerror=()=>erro(t.error); }); }
+async function lerPDF(chave){ const b = await abrirBanco(); return new Promise((ok,erro)=>{ const r=b.transaction("pdfs").objectStore("pdfs").get(chave); r.onsuccess=()=>ok(r.result); r.onerror=()=>erro(r.error); }); }
+async function limparPDFs(){ try{ const b = await abrirBanco(); b.transaction("pdfs","readwrite").objectStore("pdfs").clear(); }catch(e){} }
+const chavePDF = x => x.exercicio+"_"+x.numero;
+async function validarPDF(arq){
+  if(!arq) return "";
+  if(arq.type && arq.type!=="application/pdf") return "Envie um arquivo no formato PDF.";
+  if(arq.size > MAX_PDF_MB*1024*1024) return `O arquivo tem ${(arq.size/1048576).toFixed(1)} MB. O limite é ${MAX_PDF_MB} MB.`;
+  const cab = new Uint8Array(await arq.slice(0,5).arrayBuffer());
+  if(String.fromCharCode(...cab)!=="%PDF-") return "O arquivo enviado não é um PDF válido.";
+  return "";
+}
+let urlTemporaria = null;
+async function urlDoPDF(x){
+  if(!x.pdf) return null;
+  if(x.pdf.origem==="pasta") return x.pdf.caminho;
+  const arq = await lerPDF(chavePDF(x)); if(!arq) return null;
+  if(urlTemporaria) URL.revokeObjectURL(urlTemporaria);
+  urlTemporaria = URL.createObjectURL(arq); return urlTemporaria;
+}
+const tamanhoMB = b => (b/1048576).toFixed(1).replace(".",",")+" MB";
+
+/* ---------- Utilidades ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); // escape da saída (anti-XSS)
+const brl = v => (v==null) ? "Não informado" : v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const autoresTxt = x => x.autores.join(", ");
+const temAutor = (x,v) => x.autores.includes(v);
+const hoje = () => new Date().toISOString().slice(0,10);
+const dataBR = d => d ? d.slice(0,10).split("-").reverse().join("/") : "-";
+const badge = s => `<span class="badge s-${s}">${SITUACOES[s].ico}${SITUACOES[s].txt}</span>`;
+const erroHtml = m => `<div class="err"><svg width="17" height="17" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="12" r="11" fill="#c00"/><path d="M12 6v8M12 17.5v.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>${esc(m)}</div>`;
+const usuarioAtual = () => sessao && db.usuarios.find(u=>u.email===sessao.email && u.ativo);
+const ehAdmin = () => usuarioAtual()?.perfil==="admin";
+function ir(h){ if(location.hash===h) render(); else location.hash = h; }
+const $ = id => document.getElementById(id);
+
+const ICONES = {
+  doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  form:'<path d="M12 5v14M5 12h14"/>', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.8 0 4.8 1.6 5.3 4.5"/>',
+  money:'<path d="M12 3v18M16.5 7.5c-.7-1.3-2.4-2-4.5-2-2.5 0-4.5 1.2-4.5 3.2 0 4.6 9 2.4 9 6.8 0 2-2 3.3-4.5 3.3-2.3 0-4-.8-4.8-2.3"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>', clock:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>', globe:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/>'
+};
+const svg = (n, sw=2) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONES[n]}</svg>`;
+
+function topo(titulo, extra="", icone="doc", ativo=""){
+  const u = usuarioAtual();
+  const b = (h,t) => `<button class="toplink ${ativo===h?"on":""}" onclick="ir('${h}')">${t}</button>`;
+  const nav = u && u.trocarSenha
+    ? `<span class="userbox">${esc(u.nome)}<br><b>Senha provisória</b></span><button class="toplink" onclick="sair()">Sair</button>`
+    : u
+    ? `<span class="userbox">${esc(u.nome)}<br><b>${u.perfil==="admin"?"Administrador":"Servidor"}</b></span>${b("#menu","Menu")}${b("#painel","Painel público")}${u.perfil==="admin"?b("#usuarios","Usuários"):""}${b("#senha","Minha senha")}<button class="toplink" onclick="sair()">Sair</button>`
+    : `${b("#painel","Painel público")}${b("#login","Área do servidor")}`;
+  return `<header class="top"><div class="in bar"><a class="logo" href="#painel" aria-label="Câmara Municipal de Cardoso - início"><div class="l1">Câmara Municipal de</div><div class="l2">Cardoso</div></a><nav class="nav" aria-label="Navegação principal">${nav}</nav></div></header>
+  <div class="in"><div class="ptitle"><div class="ib" aria-hidden="true">${svg(icone)}</div><h1>${titulo}</h1></div>${extra}</div>`;
+}
+
+function validarSenha(senha, email){
+  if(senha.length<8) return "A senha precisa ter pelo menos 8 caracteres.";
+  if(!/[A-Za-z]/.test(senha) || !/\d/.test(senha)) return "Use letras e números na senha.";
+  const nomeEmail = (email||"").split("@")[0];
+  if(nomeEmail && senha.toLowerCase().includes(nomeEmail.toLowerCase())) return "A senha não pode conter o nome do e-mail.";
+  return "";
+}
+let redefinindo = null; // índice do usuário cuja senha o admin está redefinindo
+
+/* =========================================================
+   LOGIN
+   ========================================================= */
+function telaLogin(msg="", tipo="bad"){
+  return topo("Área do servidor", `<p class="who">Acesso restrito aos servidores da Câmara Municipal de Cardoso.</p>`, "lock", "#login") + `
+  <main class="in"><div class="login card">
+    <h2>Entrar</h2><p class="sub">Informe o e-mail e a senha cadastrados pelo administrador.</p>
+    ${msg ? `<div class="alert ${tipo}" role="alert">${esc(msg)}</div>` : ""}
+    <form onsubmit="entrar(event)" novalidate>
+      <div class="field"><label for="email">E-mail <span class="req">*</span></label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="senha">Senha <span class="req">*</span></label><div class="pw"><input id="senha" type="password" autocomplete="current-password" required><button type="button" onclick="verSenha('senha',this)" aria-label="Mostrar senha">Mostrar</button></div></div>
+      <button class="btn primary" style="width:100%" type="submit">Entrar</button>
+    </form>
+    <p class="hint" style="margin-top:14px">Esqueceu a senha ou precisa de acesso? Procure o administrador do sistema na secretaria da Câmara.</p>
+    <p style="margin-top:12px;text-align:center"><a href="#painel">Consultar o painel público sem login</a></p>
+  </div></main>`;
+}
+function verSenha(id, btn){ const i=$(id); const v=i.type==="password"; i.type=v?"text":"password"; btn.textContent=v?"Ocultar":"Mostrar"; btn.setAttribute("aria-label", v?"Ocultar senha":"Mostrar senha"); }
+async function entrar(e){
+  e.preventDefault();
+  const email = $("email").value.trim().toLowerCase(), senha = $("senha").value;
+  const t = db.tentativas[email] || {n:0, ate:0};
+  if(t.ate > Date.now()){ const min = Math.ceil((t.ate-Date.now())/60000); return mostrar(telaLogin(`Acesso bloqueado temporariamente por excesso de tentativas. Tente novamente em ${min} minuto(s).`)); }
+  if(!email || !senha) return mostrar(telaLogin("Informe o e-mail e a senha."));
+  const u = db.usuarios.find(x=>x.email===email);
+  const ok = u && u.ativo && await conferirSenha(senha, u.senhaHash);
+  if(!ok){
+    t.n++; if(t.n>=MAX_TENTATIVAS){ t.ate = Date.now()+BLOQUEIO_MIN*60000; t.n=0; }
+    db.tentativas[email]=t; salvar();
+    return mostrar(telaLogin(t.ate>Date.now() ? `Acesso bloqueado por ${BLOQUEIO_MIN} minutos após ${MAX_TENTATIVAS} tentativas incorretas.` : "E-mail ou senha incorretos.")); // mensagem genérica
+  }
+  delete db.tentativas[email]; u.ultimoAcesso = new Date().toISOString(); salvar();
+  sessao = {email, ultimaAtividade:Date.now()}; gravarSessao(sessao);
+  ir(u.trocarSenha ? "#senha" : "#menu");
+}
+function sair(msg){ sessao=null; gravarSessao(null); msgPendente = [msg||"Você saiu do sistema com segurança.", msg?"info":"ok"]; ir("#login"); }
+
+/* =========================================================
+   MENU INICIAL
+   ========================================================= */
+function telaMenu(){
+  const u = usuarioAtual();
+  const c = k => db.emendas.filter(x=>x.situacao===k).length;
+  return topo("Emendas Impositivas", `<p class="who">Olá, ${esc(u.nome)}. Escolha o que você quer fazer.</p>`, "menu", "#menu") + `
+  <main class="in">
+  <div class="menu">
+    <button class="tile primary" onclick="ir('#cadastro')">${svg("form",2.4)}Cadastrar emenda<small>Registrar uma nova emenda impositiva</small></button>
+    <button class="tile" onclick="ir('#lista')">${svg("list")}Lista de emendas<small>Consultar e atualizar a situação da execução</small></button>
+    <button class="tile" onclick="ir('#painel')">${svg("globe")}Painel público<small>Ver como o cidadão consulta as emendas</small></button>
+    ${u.perfil==="admin" ? `<button class="tile" onclick="ir('#usuarios')">${svg("users")}Usuários<small>Cadastrar servidores e controlar acessos</small></button>` : ""}
+  </div>
+  <div class="card" style="margin-top:18px"><strong>Resumo das emendas cadastradas (${db.emendas.length})</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${Object.keys(SITUACOES).map(k=>`<span class="badge s-${k}">${SITUACOES[k].ico}${c(k)} ${SITUACOES[k].txt}</span>`).join("")}</div>
+    <p class="hint" style="margin-top:10px">Último acesso: ${u.ultimoAcesso ? dataBR(u.ultimoAcesso)+" às "+u.ultimoAcesso.slice(11,16) : "primeiro acesso"} · A sessão expira após ${SESSAO_MIN} minutos sem uso.</p>
+  </div>
+  </main>`;
+}
+
+/* =========================================================
+   CADASTRO DE EMENDA (RF02)
+   ========================================================= */
+function telaCadastro(){
+  return topo("Cadastrar emenda", `<p class="who">Campos com <span class="req">*</span> são obrigatórios.</p>`, "form", "#cadastro") + `
+  <main class="in"><div id="msg"></div>
+  <form id="f" onsubmit="salvarEmenda(event)" novalidate class="form" style="max-width:860px">
+    <div class="field"><label for="exercicio">Exercício (ano da LOA) <span class="req">*</span></label><input id="exercicio" inputmode="numeric" maxlength="4" value="2027"><div id="e-exercicio"></div></div>
+    <div class="field"><label for="numero">Número da emenda <span class="req">*</span></label><input id="numero" maxlength="20" placeholder="Ex.: 0010-2026"><div id="e-numero"></div></div>
+    <fieldset class="field full" id="autores" style="border:1px solid #999;border-radius:6px;padding:10px 12px"><legend style="font-weight:600;padding:0 4px">Vereador(es) autor(es) <span class="req">*</span></legend>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 12px">${VEREADORES.map((v,i)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400;min-height:36px;margin:0"><input type="checkbox" name="autor" value="${esc(v)}" style="width:20px;min-height:20px;height:20px">${esc(v)}</label>`).join("")}</div>
+      <div class="hint">Marque mais de um nome quando a emenda for de autoria coletiva.</div><div id="e-autores"></div></fieldset>
+    <div class="field"><label for="valor">Valor (R$) <span class="req">*</span></label><input id="valor" inputmode="decimal" placeholder="Ex.: 15.000,00"><div id="e-valor"></div></div>
+    <div class="field"><label for="area">Área <span class="req">*</span></label><select id="area"><option value="">Selecione…</option>${AREAS.map(a=>`<option>${a}</option>`).join("")}</select><div id="e-area"></div></div>
+    <div class="field full"><label for="beneficiario">Beneficiário <span class="req">*</span></label><input id="beneficiario" maxlength="150" placeholder="Unidade, entidade ou órgão que recebe o recurso"><div id="e-beneficiario"></div></div>
+    <div class="field full"><label for="finalidade">Finalidade <span class="req">*</span></label><textarea id="finalidade" maxlength="300" placeholder="Para que o recurso será usado"></textarea><div class="hint">Até 300 caracteres.</div><div id="e-finalidade"></div></div>
+    <div class="field"><label for="situacao">Situação da execução <span class="req">*</span></label><select id="situacao">${Object.keys(SITUACOES).map(k=>`<option value="${k}">${SITUACOES[k].txt}</option>`).join("")}</select></div>
+    <div class="field"><label for="pdf">Projeto da emenda (PDF)</label><input id="pdf" type="file" accept="application/pdf,.pdf" style="padding:8px"><div class="hint">Documento oficial assinado. Até ${MAX_PDF_MB} MB. Fica disponível para consulta no painel público.</div><div id="e-pdf"></div></div>
+    <div class="full actions"><button class="btn primary" type="submit">Salvar emenda</button><button class="btn ghost" type="button" onclick="ir('#menu')">Cancelar</button></div>
+  </form></main>`;
+}
+async function salvarEmenda(e){
+  e.preventDefault();
+  const arqPDF = $("pdf").files[0];
+  const autores = [...document.querySelectorAll('input[name=autor]:checked')].map(c=>c.value).filter(v=>VEREADORES.includes(v));
+  const d = {exercicio:$("exercicio").value.trim(), numero:$("numero").value.trim(), valorTxt:$("valor").value.trim(), area:$("area").value, beneficiario:$("beneficiario").value.trim(), finalidade:$("finalidade").value.trim(), situacao:$("situacao").value};
+  const erros = {};
+  if(!/^\d{4}$/.test(d.exercicio)) erros.exercicio = "Informe o ano com 4 dígitos (ex.: 2026).";
+  if(!d.numero) erros.numero = "Informe o número da emenda.";
+  else if(db.emendas.some(x=>String(x.exercicio)===d.exercicio && x.numero.toLowerCase()===d.numero.toLowerCase())) erros.numero = "Esta emenda já está cadastrada neste exercício.";
+  if(!autores.length) erros.autores = "Marque pelo menos um vereador autor.";
+  const valor = Number(d.valorTxt.replace(/[R$\s]/g,"").replace(/\./g,"").replace(",","."));
+  if(!d.valorTxt || isNaN(valor)) erros.valor = "Informe o valor em reais (ex.: 15.000,00).";
+  else if(valor<=0) erros.valor = "Informe um valor maior que zero.";
+  if(!AREAS.includes(d.area)) erros.area = "Selecione a área da emenda.";
+  if(!d.beneficiario) erros.beneficiario = "Informe quem recebe o recurso.";
+  if(!d.finalidade) erros.finalidade = "Descreva a finalidade da emenda.";
+  const ep = await validarPDF(arqPDF); if(ep) erros.pdf = ep;
+  ["exercicio","numero","autores","valor","area","beneficiario","finalidade","pdf"].forEach(k=>{
+    $(k).classList.toggle("invalid", !!erros[k]); $(k).setAttribute("aria-invalid", !!erros[k]);
+    $(k).setAttribute("aria-describedby","e-"+k); $("e-"+k).innerHTML = erros[k] ? erroHtml("Erro: "+erros[k]) : "";
+  });
+  const qtd = Object.keys(erros).length;
+  if(qtd){ $("msg").innerHTML = `<div class="alert bad" role="alert">Não foi possível salvar. Corrija ${qtd===1?"o campo indicado":"os "+qtd+" campos indicados"}.</div>`; const f=$(Object.keys(erros)[0]); (f.tagName==="FIELDSET"?f.querySelector("input"):f).focus(); return; }
+  const nova = {exercicio:Number(d.exercicio), numero:d.numero, data:hoje(), autores, valor, area:d.area, beneficiario:d.beneficiario, finalidade:d.finalidade, situacao:d.situacao, atualizado:hoje(), registradoPor:sessao.email, pdf:null};
+  if(arqPDF){
+    try{ await gravarPDF(chavePDF(nova), arqPDF); nova.pdf = {origem:"enviado", nome:arqPDF.name, tamanho:arqPDF.size}; }
+    catch(err){ $("msg").innerHTML = `<div class="alert bad" role="alert">Não foi possível guardar o PDF neste navegador. A emenda não foi salva. Tente um arquivo menor.</div>`; return; }
+  }
+  db.emendas.push(nova); salvar();
+  mostrar(topo("Cadastrar emenda","","form","#cadastro") + `<main class="in"><div class="alert ok" role="status">${svg("check",3).replace('<svg','<svg width="20" height="20" style="flex:none;stroke:#1d5e2a"')}Emenda ${esc(d.numero)} cadastrada com sucesso e já publicada no painel público.</div>
+  <div class="actions"><button class="btn primary" onclick="render()">Cadastrar outra</button><button class="btn" onclick="ir('#painel')">Ver no painel público</button><button class="btn ghost" onclick="ir('#menu')">Voltar ao menu</button></div></main>`);
+}
+
+/* =========================================================
+   LISTA INTERNA - atualizar situação (RF03)
+   ========================================================= */
+function telaLista(){
+  const lista = [...db.emendas].sort((a,b)=>a.numero.localeCompare(b.numero));
+  return topo("Lista de emendas", `<p class="who">Atualize a situação da execução conforme as informações da Prefeitura. Para emendas importadas do portal, informe também o valor que consta no documento.</p>`, "list", "#lista") + `
+  <main class="in"><div id="msg"></div>
+  <div class="tablebox"><table><caption>${lista.length} emenda(s) cadastrada(s)</caption><thead><tr><th>Nº</th><th>Autor(es)</th><th class="num">Valor</th><th>Situação atual</th><th class="hide-m">Projeto (PDF)</th><th>Alterar situação</th></tr></thead><tbody>
+  ${lista.map(x=>{ const i=db.emendas.indexOf(x); return `<tr><td>${esc(x.numero)}</td><td>${esc(autoresTxt(x))}</td><td class="num">${x.valor==null?`<span class="hint">Não informado</span>`:brl(x.valor)}</td><td>${badge(x.situacao)}<div class="hint">Atualizada em ${dataBR(x.atualizado)}</div></td><td class="hide-m">${x.pdf?`<a href="#emenda/${encodeURIComponent(x.numero)}">${esc(x.pdf.nome)}</a>`:`<span class="hint">Sem PDF</span>`}<div><label class="btn small ghost" style="margin-top:6px;cursor:pointer">${x.pdf?"Substituir":"Anexar"} PDF<input type="file" accept="application/pdf,.pdf" class="sr" onchange="anexarPDF(${i}, this)"></label></div></td>
+   <td><div class="upd">${x.valor==null?`<label class="sr" for="v${i}">Valor da emenda ${esc(x.numero)}</label><input id="v${i}" placeholder="Valor R$" inputmode="decimal" style="width:120px">`:""}<label class="sr" for="s${i}">Nova situação da emenda ${esc(x.numero)}</label><select id="s${i}">${Object.keys(SITUACOES).map(k=>`<option value="${k}" ${k===x.situacao?"selected":""}>${SITUACOES[k].txt}</option>`).join("")}</select>
+   <button class="btn primary small" onclick="atualizar(${i})">Salvar</button></div></td></tr>`;}).join("")}
+  </tbody></table></div></main>`;
+}
+async function anexarPDF(i, input){
+  const x = db.emendas[i], arq = input.files[0]; if(!arq) return;
+  const erro = await validarPDF(arq);
+  if(erro){ $("msg").innerHTML = `<div class="alert bad" role="alert">Emenda ${esc(x.numero)}: ${esc(erro)}</div>`; return; }
+  try{ await gravarPDF(chavePDF(x), arq); }catch(e){ $("msg").innerHTML = `<div class="alert bad" role="alert">Não foi possível guardar o PDF neste navegador.</div>`; return; }
+  x.pdf = {origem:"enviado", nome:arq.name, tamanho:arq.size}; x.atualizado = hoje(); x.registradoPor = sessao.email; salvar();
+  render(); $("msg").innerHTML = `<div class="alert ok" role="status">Projeto da emenda ${esc(x.numero)} anexado (${esc(arq.name)}, ${tamanhoMB(arq.size)}). Já está disponível no painel público.</div>`;
+}
+function atualizar(i){
+  const nova = $("s"+i).value, x = db.emendas[i];
+  const vi = $("v"+i);
+  if(vi && vi.value.trim()){
+    const v = Number(vi.value.replace(/[R$\s]/g,"").replace(/\./g,"").replace(",","."));
+    if(isNaN(v) || v<=0){ $("msg").innerHTML = `<div class="alert bad" role="alert">Valor inválido para a emenda ${esc(x.numero)}. Informe um valor maior que zero.</div>`; vi.focus(); return; }
+    x.valor = v; x.situacao = nova; x.atualizado = hoje(); x.registradoPor = sessao.email; salvar();
+    render(); $("msg").innerHTML = `<div class="alert ok" role="status">Emenda ${esc(x.numero)} atualizada: valor ${brl(v)}, situação "${SITUACOES[nova].txt}".</div>`; return;
+  }
+  if(nova===x.situacao){ $("msg").innerHTML = `<div class="alert info" role="status">A emenda ${esc(x.numero)} já está como "${SITUACOES[nova].txt}".</div>`; return; }
+  x.situacao = nova; x.atualizado = hoje(); x.registradoPor = sessao.email; salvar();
+  render(); $("msg").innerHTML = `<div class="alert ok" role="status">Situação da emenda ${esc(x.numero)} atualizada para "${SITUACOES[nova].txt}".</div>`;
+}
+
+/* =========================================================
+   USUÁRIOS - somente administrador
+   ========================================================= */
+function telaUsuarios(){
+  const u = usuarioAtual();
+  return topo("Usuários do sistema", `<p class="who">Somente o administrador cadastra servidores e controla quem pode acessar a área interna.</p>`, "users", "#usuarios") + `
+  <main class="in"><div id="msg"></div>
+  <div class="split">
+   <form class="form" onsubmit="criarUsuario(event)" novalidate>
+    <h3>Novo usuário</h3>
+    <div class="field"><label for="unome">Nome completo <span class="req">*</span></label><input id="unome" maxlength="100" autocomplete="off"><div id="e-unome"></div></div>
+    <div class="field"><label for="uemail">E-mail <span class="req">*</span></label><input id="uemail" type="email" maxlength="120" autocomplete="off"><div id="e-uemail"></div></div>
+    <div class="field"><label for="uperfil">Perfil de acesso <span class="req">*</span></label><select id="uperfil"><option value="servidor">Servidor</option><option value="admin">Administrador</option></select><div class="hint">Servidor cadastra e atualiza emendas. Administrador também gerencia usuários.</div></div>
+    <div class="field"><label for="usenha">Senha provisória <span class="req">*</span></label><div class="pw"><input id="usenha" type="password" autocomplete="new-password"><button type="button" onclick="verSenha('usenha',this)" aria-label="Mostrar senha">Mostrar</button></div><div class="hint">Mínimo de 8 caracteres, com letras e números. No primeiro acesso, a pessoa será obrigada a criar uma senha própria.</div><div id="e-usenha"></div></div>
+    <div class="field"><label for="usenha2">Confirmar senha <span class="req">*</span></label><input id="usenha2" type="password" autocomplete="new-password"><div id="e-usenha2"></div></div>
+    <button class="btn primary" type="submit">Cadastrar usuário</button>
+    <p class="hint" style="margin-top:10px">A senha é guardada apenas como hash PBKDF2-SHA256 com salt. Nem o administrador consegue vê-la depois.</p>
+   </form>
+   <div class="tablebox"><table><caption>${db.usuarios.length} usuário(s) cadastrado(s)</caption><thead><tr><th>Nome</th><th class="hide-m">E-mail</th><th>Perfil</th><th>Situação</th><th>Ação</th></tr></thead><tbody>
+   ${db.usuarios.map((x,i)=>`<tr><td>${esc(x.nome)}<div class="hint">Último acesso: ${x.ultimoAcesso?dataBR(x.ultimoAcesso):"nunca"}</div></td><td class="hide-m">${esc(x.email)}</td>
+     <td><span class="badge ${x.perfil==="admin"?"p-admin":"p-servidor"}">${x.perfil==="admin"?"Administrador":"Servidor"}</span></td>
+     <td><span class="badge ${x.ativo?"p-ativo":"p-inativo"}">${x.ativo?"✓ Ativo":"⊘ Inativo"}</span>${x.trocarSenha?`<div class="hint" style="margin-top:4px">Senha provisória – troca pendente</div>`:""}</td>
+     <td>${x.email===u.email ? `<span class="hint">Você</span>` : `<div class="actions" style="gap:6px"><button class="btn small ${x.ativo?"ghost":""}" onclick="alternarAtivo(${i})">${x.ativo?"Desativar":"Reativar"}</button><button class="btn small ghost" onclick="redefinindo=${i};render()">Redefinir senha</button></div>`}</td></tr>
+     ${redefinindo===i ? `<tr><td colspan="5" style="background:#f3f6fa"><form class="filters" onsubmit="redefinirSenha(event,${i})" novalidate>
+        <div class="field"><label for="rsenha">Nova senha provisória para ${esc(x.nome)} <span class="req">*</span></label><input id="rsenha" type="password" autocomplete="new-password"><div id="e-rsenha"></div></div>
+        <button class="btn primary" type="submit">Salvar senha provisória</button><button class="btn ghost" type="button" onclick="redefinindo=null;render()">Cancelar</button></form>
+        <p class="hint" style="margin-top:6px">A pessoa terá que criar uma senha própria no próximo acesso.</p></td></tr>` : ""}`).join("")}
+   </tbody></table></div>
+  </div></main>`;
+}
+async function criarUsuario(e){
+  e.preventDefault();
+  const d = {unome:$("unome").value.trim(), uemail:$("uemail").value.trim().toLowerCase(), perfil:$("uperfil").value, usenha:$("usenha").value, usenha2:$("usenha2").value};
+  const erros = {};
+  if(d.unome.length<3) erros.unome = "Informe o nome completo do servidor.";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.uemail)) erros.uemail = "Informe um e-mail válido.";
+  else if(db.usuarios.some(x=>x.email===d.uemail)) erros.uemail = "Já existe um usuário com este e-mail.";
+  const ps = validarSenha(d.usenha, d.uemail); if(ps) erros.usenha = ps;
+  if(!erros.usenha && d.usenha!==d.usenha2) erros.usenha2 = "As senhas não conferem.";
+  ["unome","uemail","usenha","usenha2"].forEach(k=>{ $(k).classList.toggle("invalid",!!erros[k]); $(k).setAttribute("aria-invalid",!!erros[k]); $("e-"+k).innerHTML = erros[k]?erroHtml("Erro: "+erros[k]):""; });
+  if(Object.keys(erros).length){ $("msg").innerHTML = `<div class="alert bad" role="alert">Não foi possível cadastrar. Corrija os campos indicados.</div>`; $(Object.keys(erros)[0]).focus(); return; }
+  db.usuarios.push({nome:d.unome, email:d.uemail, perfil:d.perfil==="admin"?"admin":"servidor", ativo:true, senhaHash: await gerarHash(d.usenha), trocarSenha:true, criadoEm:hoje(), ultimoAcesso:null});
+  salvar(); render();
+  $("msg").innerHTML = `<div class="alert ok" role="status">Usuário ${esc(d.unome)} cadastrado com sucesso. Informe à pessoa o e-mail ${esc(d.uemail)} e a senha provisória: no primeiro acesso, ela vai criar a própria senha.</div>`;
+}
+async function redefinirSenha(e, i){
+  e.preventDefault();
+  const x = db.usuarios[i], nova = $("rsenha").value, erro = validarSenha(nova, x.email);
+  if(erro){ $("rsenha").classList.add("invalid"); $("e-rsenha").innerHTML = erroHtml("Erro: "+erro); $("rsenha").focus(); return; }
+  x.senhaHash = await gerarHash(nova); x.trocarSenha = true; delete db.tentativas[x.email]; salvar();
+  redefinindo = null; render();
+  $("msg").innerHTML = `<div class="alert ok" role="status">Senha provisória de ${esc(x.nome)} redefinida. No próximo acesso, a pessoa vai criar uma senha própria.</div>`;
+}
+function alternarAtivo(i){
+  const x = db.usuarios[i]; if(x.email===sessao.email) return;
+  if(x.ativo && x.perfil==="admin" && db.usuarios.filter(y=>y.perfil==="admin"&&y.ativo).length<=1){ $("msg").innerHTML = `<div class="alert bad" role="alert">É preciso manter pelo menos um administrador ativo.</div>`; return; }
+  x.ativo = !x.ativo; salvar(); render();
+  $("msg").innerHTML = `<div class="alert ok" role="status">Usuário ${esc(x.nome)} ${x.ativo?"reativado":"desativado"}. ${x.ativo?"":"O acesso dessa pessoa foi bloqueado."}</div>`;
+}
+
+/* =========================================================
+   MINHA SENHA - alteração pelo próprio usuário
+   ========================================================= */
+function telaSenha(){
+  const u = usuarioAtual();
+  const obrig = u.trocarSenha;
+  return topo(obrig ? "Crie sua senha" : "Alterar minha senha", `<p class="who">${obrig ? "Você entrou com uma senha provisória. Para continuar, crie uma senha própria." : "Troque sua senha sempre que achar necessário."}</p>`, "lock", "#senha") + `
+  <main class="in"><div id="msg"></div>
+  <form class="form login" style="grid-template-columns:1fr" onsubmit="trocarSenha(event)" novalidate>
+    <div class="field"><label for="satual">${obrig?"Senha provisória":"Senha atual"} <span class="req">*</span></label><div class="pw"><input id="satual" type="password" autocomplete="current-password"><button type="button" onclick="verSenha('satual',this)" aria-label="Mostrar senha">Mostrar</button></div><div id="e-satual"></div></div>
+    <div class="field"><label for="snova">Nova senha <span class="req">*</span></label><div class="pw"><input id="snova" type="password" autocomplete="new-password"><button type="button" onclick="verSenha('snova',this)" aria-label="Mostrar senha">Mostrar</button></div><div class="hint">Mínimo de 8 caracteres, com letras e números, diferente da senha atual.</div><div id="e-snova"></div></div>
+    <div class="field"><label for="snova2">Confirmar nova senha <span class="req">*</span></label><input id="snova2" type="password" autocomplete="new-password"><div id="e-snova2"></div></div>
+    <div class="actions"><button class="btn primary" type="submit">Salvar nova senha</button>${obrig ? `<button class="btn ghost" type="button" onclick="sair()">Sair</button>` : `<button class="btn ghost" type="button" onclick="ir('#menu')">Cancelar</button>`}</div>
+  </form></main>`;
+}
+async function trocarSenha(e){
+  e.preventDefault();
+  const u = usuarioAtual(), atual = $("satual").value, nova = $("snova").value, nova2 = $("snova2").value, erros = {};
+  if(!atual) erros.satual = "Informe a senha atual.";
+  else if(!(await conferirSenha(atual, u.senhaHash))) erros.satual = "A senha atual está incorreta.";
+  const ps = validarSenha(nova, u.email); if(ps) erros.snova = ps;
+  else if(nova===atual) erros.snova = "A nova senha precisa ser diferente da atual.";
+  if(!erros.snova && nova!==nova2) erros.snova2 = "As senhas não conferem.";
+  ["satual","snova","snova2"].forEach(k=>{ $(k).classList.toggle("invalid",!!erros[k]); $(k).setAttribute("aria-invalid",!!erros[k]); $("e-"+k).innerHTML = erros[k]?erroHtml("Erro: "+erros[k]):""; });
+  if(Object.keys(erros).length){ $("msg").innerHTML = `<div class="alert bad" role="alert">Não foi possível alterar a senha. Corrija os campos indicados.</div>`; $(Object.keys(erros)[0]).focus(); return; }
+  const eraProvisoria = u.trocarSenha;
+  u.senhaHash = await gerarHash(nova); u.trocarSenha = false; salvar();
+  mostrar(topo("Senha alterada","","lock","#senha") + `<main class="in"><div class="alert ok" role="status">Sua senha foi alterada com sucesso.${eraProvisoria?" Agora você já pode usar o sistema.":""}</div><button class="btn primary" onclick="ir('#menu')">Ir para o menu</button></main>`);
+}
+
+/* =========================================================
+   PAINEL PÚBLICO (RF04) - indicadores, gráficos e tabela
+   ========================================================= */
+let filtro = {vereador:"", situacao:"", area:"", busca:"", ordem:"numero", pagina:1};
+const POR_PAGINA = 10;
+const limparFiltros = () => { filtro={vereador:"",situacao:"",area:"",busca:"",ordem:"numero",pagina:1}; render(); };
+function filtrarLista(){
+  return db.emendas.filter(x=>(!filtro.vereador||temAutor(x,filtro.vereador))&&(!filtro.situacao||x.situacao===filtro.situacao)&&(!filtro.area||x.area===filtro.area)
+     &&(!filtro.busca||(x.beneficiario+" "+x.finalidade+" "+x.numero+" "+autoresTxt(x)).toLowerCase().includes(filtro.busca.toLowerCase())));
+}
+function barras(itens, max, classe){
+  return itens.map(o=>`<div class="row"><div class="lab" title="${esc(o.rot)}">${o.html||esc(o.rot)}</div><div><div class="track"><div class="fill ${classe?o.k:""}" style="width:${o.n/max*100}%"></div></div><div class="val">${o.txt}</div></div></div>`).join("");
+}
+function telaPainel(){
+  const lista = filtrarLista();
+  const ord = {numero:(a,b)=>a.numero.localeCompare(b.numero), valor:(a,b)=>(b.valor||0)-(a.valor||0), data:(a,b)=>b.data.localeCompare(a.data), atualizado:(a,b)=>b.atualizado.localeCompare(a.atualizado)};
+  lista.sort(ord[filtro.ordem]||ord.numero);
+  const comValor = lista.filter(x=>x.valor!=null), semValor = lista.length-comValor.length;
+  const total = comValor.reduce((s,x)=>s+x.valor,0);
+  const autoresNoFiltro = new Set(lista.flatMap(x=>x.autores)).size;
+  const naoIni = lista.filter(x=>x.situacao==="naoiniciada").length, conc = lista.filter(x=>x.situacao==="concluida").length;
+  const pags = Math.max(1, Math.ceil(lista.length/POR_PAGINA)); if(filtro.pagina>pags) filtro.pagina=pags;
+  const pagina = lista.slice((filtro.pagina-1)*POR_PAGINA, filtro.pagina*POR_PAGINA);
+  const ult = db.emendas.map(x=>x.atualizado).sort().pop();
+  const nome = v => v.split(" ").slice(0,1).concat(v.split(" ").slice(-1)).join(" ");
+
+  const porVer = VEREADORES.map(v=>({rot:v, n:lista.filter(x=>temAutor(x,v)).length})).filter(o=>o.n).sort((a,b)=>b.n-a.n||a.rot.localeCompare(b.rot));
+  porVer.forEach(o=>{ const indiv = lista.filter(x=>temAutor(x,o.rot)&&x.autores.length===1).length; o.txt = `${o.n} emenda(s) · ${indiv} individual(is), ${o.n-indiv} coletiva(s)`; });
+  const porArea = AREAS.map(a=>({rot:a, n:lista.filter(x=>x.area===a).length})).filter(o=>o.n).sort((a,b)=>b.n-a.n);
+  porArea.forEach(o=>o.txt = `${o.n} emenda(s) · ${Math.round(o.n/lista.length*100)}% do total`);
+  const porSit = Object.keys(SITUACOES).map(k=>({k, rot:SITUACOES[k].txt, html:badge(k), n:lista.filter(x=>x.situacao===k).length}));
+  porSit.forEach(o=>o.txt = `${o.n} emenda(s)`);
+  const maxV = Math.max(1,...porVer.map(o=>o.n)), maxA = Math.max(1,...porArea.map(o=>o.n)), maxS = Math.max(1,...porSit.map(o=>o.n));
+
+  return topo("Emendas Impositivas", `<p class="who">Consulta pública das emendas parlamentares impositivas da Câmara Municipal de Cardoso, sem necessidade de login. Dados atualizados em ${dataBR(ult)}.</p>`, "doc", "#painel") + `
+  <main class="in">
+  <section class="kpis" aria-label="Indicadores">
+    <div class="kpi"><div class="ki" aria-hidden="true">${svg("doc")}</div><div><div class="kv">${lista.length}</div><div class="kl">emendas ${filtrosAtivos()?"no filtro":"para a LOA "+(db.emendas[0]?.exercicio||"")}</div></div></div>
+    <div class="kpi"><div class="ki" aria-hidden="true">${svg("users")}</div><div><div class="kv">${autoresNoFiltro}</div><div class="kl">vereadores autores</div></div></div>
+    <div class="kpi"><div class="ki" aria-hidden="true">${svg("money")}</div><div><div class="kv" style="font-size:${comValor.length?24:18}px">${comValor.length?brl(total):"A informar"}</div><div class="kl">${semValor?`valor de ${comValor.length} de ${lista.length} emendas · ${semValor} aguardando registro`:"valor total indicado"}</div></div></div>
+    <div class="kpi"><div class="ki" aria-hidden="true" style="background:#5b6575">${svg("clock")}</div><div><div class="kv">${naoIni}</div><div class="kl">não iniciadas · ${conc} concluída(s)</div></div></div>
+  </section>
+
+  <form class="card filters" style="margin-bottom:18px" onsubmit="filtrar(event)" role="search" aria-label="Filtrar emendas">
+    <div class="field"><label for="fv">Vereador</label><select id="fv"><option value="">Todos</option>${VEREADORES.map(v=>`<option ${v===filtro.vereador?"selected":""}>${esc(v)}</option>`).join("")}</select></div>
+    <div class="field"><label for="fa">Área</label><select id="fa"><option value="">Todas</option>${AREAS.map(a=>`<option ${a===filtro.area?"selected":""}>${a}</option>`).join("")}</select></div>
+    <div class="field"><label for="fs">Situação</label><select id="fs"><option value="">Todas</option>${Object.keys(SITUACOES).map(k=>`<option value="${k}" ${k===filtro.situacao?"selected":""}>${SITUACOES[k].txt}</option>`).join("")}</select></div>
+    <div class="field"><label for="fb">Buscar</label><input id="fb" value="${esc(filtro.busca)}" placeholder="Beneficiário, finalidade ou nº"></div>
+    <button class="btn primary" type="submit" style="min-width:110px">Filtrar</button>
+    <button class="btn ghost" type="button" onclick="limparFiltros()">Limpar</button>
+  </form>
+
+  ${lista.length ? `<section class="charts">
+    <figure class="card chart" style="margin:0"><h3>Emendas por vereador autor</h3>${barras(porVer,maxV)}
+      <figcaption class="note">Emendas coletivas contam para cada vereador que as assina.</figcaption></figure>
+    <div style="display:grid;gap:16px">
+    <figure class="card chart" style="margin:0"><h3>Emendas por área</h3>${barras(porArea,maxA)}</figure>
+    <figure class="card chart" style="margin:0"><h3>Situação da execução</h3>${barras(porSit,maxS,true)}
+      <figcaption class="note">Cada situação é indicada por texto, símbolo e cor.</figcaption></figure>
+    </div>
+  </section>` : ""}
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+    <p class="sub" style="margin:0" role="status">${lista.length} emenda(s) encontrada(s)${comValor.length?" · Total informado: "+brl(total):""}</p>
+    <div class="actions" style="align-items:flex-end">
+      <div><label for="ford" style="font-size:13px">Ordenar por</label><select id="ford" onchange="filtro.ordem=this.value;filtro.pagina=1;render()" style="width:auto">
+        <option value="numero" ${filtro.ordem==="numero"?"selected":""}>Número</option><option value="data" ${filtro.ordem==="data"?"selected":""}>Data mais recente</option>
+        <option value="valor" ${filtro.ordem==="valor"?"selected":""}>Maior valor</option><option value="atualizado" ${filtro.ordem==="atualizado"?"selected":""}>Atualização mais recente</option></select></div>
+      <button class="btn" onclick="exportarCSV()" ${lista.length?"":"disabled"}>Baixar dados (CSV)</button>
+    </div>
+  </div>
+  ${lista.length===0 ? `<div class="card">Nenhuma emenda encontrada com esses filtros. <a href="#" onclick="limparFiltros();return false">Limpar filtros</a></div>` : `
+  <div class="tablebox"><table><caption class="sr">Lista de emendas impositivas</caption><thead><tr><th>Nº / Data</th><th>Autor(es)</th><th class="hide-m">Beneficiário e finalidade</th><th class="num">Valor</th><th>Situação</th><th>Detalhes</th></tr></thead><tbody>
+  ${pagina.map(x=>`<tr><td style="white-space:nowrap"><b>${esc(x.numero)}</b><div class="hint">${dataBR(x.data)}</div></td><td>${x.autores.map(esc).join("<br>")}${x.autores.length>1?`<div class="hint">Autoria coletiva</div>`:""}</td>
+    <td class="hide-m"><b>${esc(x.beneficiario)}</b><div class="hint">${esc(x.area)} · ${esc(x.finalidade)}</div></td>
+    <td class="num">${x.valor==null?`<span class="hint">Não informado</span>`:brl(x.valor)}</td><td>${badge(x.situacao)}</td>
+    <td><a class="btn small" href="#emenda/${encodeURIComponent(x.numero)}">Ver detalhes<span class="sr"> da emenda ${esc(x.numero)}</span></a>${x.pdf?`<div class="hint" style="margin-top:4px">Projeto em PDF</div>`:""}</td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="pager"><button aria-label="Página anterior" ${filtro.pagina<=1?"disabled":""} onclick="filtro.pagina--;render()">‹</button><span>Página ${filtro.pagina} de ${pags}</span><button aria-label="Próxima página" ${filtro.pagina>=pags?"disabled":""} onclick="filtro.pagina++;render()">›</button></div>`}
+  <p class="hint" style="margin-top:14px">Fonte dos dados iniciais: <a href="https://camaracardoso.sp.gov.br/?pag=T0RnPU9EZz1PVEU9T0dFPU9UYz1PVEE9T0dFPU9UZz1PV009&idtipo=103&tipo_documento=&ano=2026" target="_blank" rel="noopener">Portal da Câmara Municipal de Cardoso – Emendas Impositivas 2026</a> (consulta em 05/12/2026) e documentos oficiais de cada emenda, apresentadas em 08/10/2026 ao Projeto de Lei nº 79/2026 (LOA 2027).</p>
+  </main>`;
+}
+function telaDetalhe(numero){
+  const x = db.emendas.find(e=>e.numero===numero);
+  if(!x) return topo("Emenda não encontrada","","doc") + `<main class="in"><div class="card">A emenda ${esc(numero)} não foi encontrada. <a href="#painel">Voltar ao painel</a></div></main>`;
+  const linha = (r,v) => `<tr><th scope="row" style="background:#f3f6fa;color:#222;width:170px">${r}</th><td>${v}</td></tr>`;
+  setTimeout(()=>carregarVisualizador(x), 0);
+  return topo("Emenda Impositiva nº "+esc(x.numero), `<p class="who"><a href="#painel">‹ Voltar ao painel público</a></p>`, "doc", "#painel") + `
+  <main class="in">
+  <div class="split" style="grid-template-columns:380px 1fr">
+   <div class="tablebox" style="align-self:start"><table><caption>Dados da emenda</caption><tbody>
+    ${linha("Número", esc(x.numero))}
+    ${linha("Exercício (LOA)", esc(x.exercicio))}
+    ${linha("Apresentação", dataBR(x.data))}
+    ${linha(x.autores.length>1?"Autores":"Autor", x.autores.map(esc).join("<br>")+(x.autores.length>1?`<div class="hint">Autoria coletiva</div>`:""))}
+    ${linha("Área", esc(x.area))}
+    ${linha("Beneficiário", esc(x.beneficiario))}
+    ${linha("Finalidade", esc(x.finalidade))}
+    ${linha("Valor", `<b>${brl(x.valor)}</b>`)}
+    ${linha("Situação", badge(x.situacao)+`<div class="hint" style="margin-top:4px">Atualizada em ${dataBR(x.atualizado)}</div>`)}
+    ${x.idPortal?linha("Portal da Câmara", `<a href="${PORTAL}${encodeURIComponent(x.idPortal)}" target="_blank" rel="noopener">Ver no portal oficial<span class="sr"> (abre em nova aba)</span></a>`):""}
+   </tbody></table></div>
+   <section class="card" aria-labelledby="tdoc">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <h2 id="tdoc" style="margin:0">Projeto da emenda</h2><div class="actions" id="acoesPDF"></div></div>
+    <div id="visualizador"><p class="hint">Carregando documento…</p></div>
+   </section>
+  </div></main>`;
+}
+async function carregarVisualizador(x){
+  const v = $("visualizador"), ac = $("acoesPDF"); if(!v) return;
+  const url = await urlDoPDF(x);
+  if(!url){ v.innerHTML = `<div class="alert info" role="status">O projeto desta emenda ainda não foi anexado em PDF.</div>`; return; }
+  const info = [x.pdf.paginas?x.pdf.paginas+" páginas":"", x.pdf.tamanho?tamanhoMB(x.pdf.tamanho):""].filter(Boolean).join(" · ");
+  ac.innerHTML = `<a class="btn small" href="${url}" target="_blank" rel="noopener">Abrir em tela cheia<span class="sr"> (nova aba)</span></a><a class="btn small primary" href="${url}" download="${esc(x.pdf.nome)}">Baixar PDF</a>`;
+  v.innerHTML = `<p class="hint" style="margin:0 0 8px">${esc(x.pdf.nome)}${info?" · "+info:""}</p>
+    <iframe src="${url}#view=FitH&navpanes=0" title="Projeto da emenda impositiva ${esc(x.numero)} em PDF" style="width:100%;height:75vh;min-height:480px;border:1px solid #ccc;border-radius:6px;background:#eee"></iframe>
+    <p class="hint">Se o documento não aparecer, use “Abrir em tela cheia” ou “Baixar PDF”.</p>`;
+}
+const filtrosAtivos = () => filtro.vereador||filtro.situacao||filtro.area||filtro.busca;
+function filtrar(e){ e.preventDefault(); filtro.vereador=$("fv").value; filtro.area=$("fa").value; filtro.situacao=$("fs").value; filtro.busca=$("fb").value.trim(); filtro.pagina=1; render(); }
+function exportarCSV(){
+  const cab = ["Exercicio","Numero","Data","Autores","Area","Beneficiario","Finalidade","Valor","Situacao","Atualizada em"];
+  const q = v => `"${String(v).replace(/"/g,'""')}"`;
+  const linhas = filtrarLista().map(x=>[x.exercicio,x.numero,dataBR(x.data),autoresTxt(x),x.area,x.beneficiario,x.finalidade,x.valor==null?"":x.valor.toFixed(2).replace(".",","),SITUACOES[x.situacao].txt,dataBR(x.atualizado)].map(q).join(";"));
+  const blob = new Blob(["\ufeff"+[cab.join(";"),...linhas].join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "emendas_impositivas_cardoso_2026.csv"; a.click();
+}
+
+/* =========================================================
+   Acesso negado e roteamento
+   ========================================================= */
+function telaNegado(){ return topo("Acesso negado","","lock") + `<main class="in"><div class="card err403"><h2>Você não tem permissão para acessar esta página.</h2><p class="sub">Somente administradores podem gerenciar usuários.</p><button class="btn primary" onclick="ir('#menu')">Voltar ao menu</button></div></main>`; }
+const app = document.getElementById("app");
+function mostrar(html){ app.innerHTML = html; window.scrollTo(0,0); }
+function render(){
+  const h = location.hash || "#painel";
+  const protegidas = ["#menu","#cadastro","#lista","#usuarios","#senha"];
+  if(protegidas.includes(h)){
+    if(!usuarioAtual()){ msgPendente = ["Faça login para acessar a área do servidor.","info"]; return ir("#login"); }
+     if(Date.now()-sessao.ultimaAtividade > SESSAO_MIN*60000) return sair(`Sua sessão expirou após ${SESSAO_MIN} minutos sem uso. Entre novamente.`);
+    sessao.ultimaAtividade = Date.now(); gravarSessao(sessao);
+    if(usuarioAtual().trocarSenha && h!=="#senha"){ location.hash="#senha"; return; } // senha provisória: troca obrigatória
+    if(h==="#usuarios" && !ehAdmin()) return mostrar(telaNegado());
+  }
+  if(h==="#login" && usuarioAtual()){ location.hash="#menu"; return; }
+  if(h.startsWith("#emenda/")) return mostrar(telaDetalhe(decodeURIComponent(h.slice(8))));
+  const pend = msgPendente; msgPendente = null;
+  mostrar(h==="#login"?(pend?telaLogin(pend[0],pend[1]):telaLogin()): h==="#menu"?telaMenu(): h==="#cadastro"?telaCadastro(): h==="#lista"?telaLista(): h==="#usuarios"?telaUsuarios(): h==="#senha"?telaSenha(): telaPainel());
+}
+window.addEventListener("hashchange", render);
+iniciarDados().then(()=>{ if(!location.hash) location.hash = "#painel"; render(); });
+</script>
+</body>
+</html>
