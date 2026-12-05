@@ -32,13 +32,14 @@ class EmendaForm(forms.ModelForm):
 
     class Meta:
         model = Emenda
-        fields = ["exercicio", "numero", "autores", "valor", "area", "beneficiario", "finalidade", "situacao", "projeto_pdf"]
+        fields = ["exercicio", "numero", "autores", "valor", "area", "beneficiario", "finalidade", "situacao", "projeto_pdf", "lei_pdf"]
         widgets = {
             "autores": forms.CheckboxSelectMultiple,
             "numero": forms.TextInput(attrs={"placeholder": "Ex.: 0010-2026"}),
             "beneficiario": forms.TextInput(attrs={"placeholder": "Unidade, entidade ou órgão que recebe o recurso"}),
             "finalidade": forms.Textarea(attrs={"rows": 3, "maxlength": 300}),
             "projeto_pdf": forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
+            "lei_pdf": forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
         }
         error_messages = {
             "autores": {"required": "Marque pelo menos um vereador autor."},
@@ -90,6 +91,17 @@ class AnexarPdfForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["projeto_pdf"].required = True
         self.fields["projeto_pdf"].error_messages["required"] = "Selecione o arquivo PDF."
+
+
+class AnexarLeiForm(forms.ModelForm):
+    class Meta:
+        model = Emenda
+        fields = ["lei_pdf"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["lei_pdf"].required = True
+        self.fields["lei_pdf"].error_messages["required"] = "Selecione o arquivo PDF da lei aprovada."
 
 
 class UsuarioCriarForm(forms.ModelForm):

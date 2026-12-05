@@ -16,6 +16,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import (
+    AnexarLeiForm,
     AnexarPdfForm,
     AtualizarEmendaForm,
     EmendaForm,
@@ -269,6 +270,19 @@ def anexar_pdf(request, pk):
         messages.success(request, f"Projeto da emenda {emenda.numero} anexado. Já está disponível no painel público.")
     else:
         messages.error(request, f"Emenda {emenda.numero}: {form.errors['projeto_pdf'][0]}")
+    return redirect("emendas:lista")
+
+
+@login_required
+@require_POST
+def anexar_lei(request, pk):
+    emenda = get_object_or_404(Emenda, pk=pk)
+    form = AnexarLeiForm(request.POST, request.FILES, instance=emenda)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f"Lei aprovada da emenda {emenda.numero} anexada. Já está disponível no painel público.")
+    else:
+        messages.error(request, f"Emenda {emenda.numero}: {form.errors['lei_pdf'][0]}")
     return redirect("emendas:lista")
 
 

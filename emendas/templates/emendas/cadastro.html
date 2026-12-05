@@ -17,6 +17,7 @@
   <div class="field full"><label for="{{ form.finalidade.id_for_label }}">Finalidade <span class="req">*</span></label>{{ form.finalidade }}<div class="hint">Até 300 caracteres.</div>{{ form.finalidade.errors }}</div>
   <div class="field"><label for="{{ form.situacao.id_for_label }}">Situação da execução <span class="req">*</span></label>{{ form.situacao }}{{ form.situacao.errors }}</div>
   <div class="field"><label for="{{ form.projeto_pdf.id_for_label }}">Projeto da emenda (PDF)</label>{{ form.projeto_pdf }}<div class="hint">Documento oficial assinado, até 40 MB. Fica disponível no painel público.</div>{{ form.projeto_pdf.errors }}</div>
+  <div class="field"><label for="{{ form.lei_pdf.id_for_label }}">Lei aprovada (PDF)</label>{{ form.lei_pdf }}<div class="hint">Opcional no cadastro: pode ser anexada depois da votação, pela lista de emendas.</div>{{ form.lei_pdf.errors }}</div>
   <div class="full actions"><button class="btn primary" type="submit">Salvar emenda</button><a class="btn ghost" href="{% url 'emendas:menu' %}">Cancelar</a></div>
 </form>
 {% endblock %}

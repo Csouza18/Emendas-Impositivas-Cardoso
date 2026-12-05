@@ -177,6 +177,28 @@ class CadastroEmendaTests(BaseIntegracao):
         emenda.refresh_from_db()
         self.assertTrue(emenda.projeto_pdf)
 
+    def test_anexa_lei_aprovada_pela_lista(self):
+        emenda = criar_emenda()
+        resposta = self.client.post(reverse("emendas:anexar_lei", args=[emenda.pk]), {"lei_pdf": pdf("lei.pdf")}, follow=True)
+        emenda.refresh_from_db()
+        self.assertTrue(emenda.lei_pdf.name.endswith(".pdf"))
+        self.assertContains(resposta, "Lei aprovada da emenda")
+
+    def test_recusa_lei_que_nao_e_pdf(self):
+        emenda = criar_emenda()
+        self.client.post(reverse("emendas:anexar_lei", args=[emenda.pk]), {"lei_pdf": pdf("lei.pdf", b"texto comum")})
+        emenda.refresh_from_db()
+        self.assertFalse(emenda.lei_pdf)
+
+    def test_detalhe_mostra_lei_aprovada_quando_anexada(self):
+        emenda = criar_emenda()
+        resposta = self.client.get(reverse("emendas:detalhe", args=[emenda.pk]))
+        self.assertContains(resposta, "A lei aprovada ainda não foi anexada")
+        emenda.lei_pdf.save("lei.pdf", pdf("lei.pdf"), save=True)
+        resposta = self.client.get(reverse("emendas:detalhe", args=[emenda.pk]))
+        self.assertContains(resposta, "Lei aprovada da emenda impositiva")
+        self.assertContains(resposta, emenda.lei_pdf.url)
+
     def test_atualizacao_exige_post(self):
         emenda = criar_emenda()
         self.assertEqual(self.client.get(reverse("emendas:atualizar", args=[emenda.pk])).status_code, 405)

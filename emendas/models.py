@@ -130,6 +130,10 @@ class Emenda(models.Model):
     projeto_pdf = models.FileField(
         "projeto da emenda (PDF)", upload_to="emendas/", blank=True, validators=[validar_pdf]
     )
+    lei_pdf = models.FileField(
+        "lei aprovada (PDF)", upload_to="emendas/leis/", blank=True, validators=[validar_pdf],
+        help_text="Lei orçamentária aprovada com a emenda, anexada depois da votação.",
+    )
     id_portal = models.PositiveIntegerField("código no portal da Câmara", null=True, blank=True)
     registrado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL,

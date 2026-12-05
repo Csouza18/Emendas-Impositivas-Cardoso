@@ -2,21 +2,26 @@
 {% block titulo %}Lista de emendas{% endblock %}
 {% block icone %}<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>{% endblock %}
 {% block cabecalho %}Lista de emendas{% endblock %}
-{% block subtitulo %}<p class="who">Atualize a situação da execução conforme as informações da Prefeitura e anexe o projeto em PDF.</p>{% endblock %}
+{% block subtitulo %}<p class="who">Atualize a situação da execução conforme as informações da Prefeitura e anexe o projeto e a lei aprovada em PDF.</p>{% endblock %}
 {% block conteudo %}
 <p style="margin:0 0 12px"><a class="btn primary" href="{% url 'emendas:cadastrar' %}">Cadastrar emenda</a></p>
 <div class="tablebox"><table><caption>{{ emendas|length }} emenda(s) cadastrada(s)</caption>
-<thead><tr><th>Nº</th><th>Autor(es)</th><th class="num">Valor</th><th>Situação atual</th><th class="hide-m">Projeto (PDF)</th><th>Alterar situação</th></tr></thead><tbody>
+<thead><tr><th>Nº</th><th>Autor(es)</th><th class="num">Valor</th><th>Situação atual</th><th class="hide-m">Documentos (PDF)</th><th>Alterar situação</th></tr></thead><tbody>
 {% for e in emendas %}<tr>
   <td style="white-space:nowrap"><b>{{ e.numero }}</b><div class="hint">LOA {{ e.exercicio }}</div></td>
   <td>{% for a in e.autores.all %}{{ a.nome }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
   <td class="num">{{ e.valor|brl }}</td>
   <td>{% include "emendas/_badge.html" with chave=e.situacao rotulo=e.get_situacao_display %}<div class="hint">Atualizada em {{ e.atualizado_em|date:"d/m/Y" }}</div></td>
-  <td class="hide-m">{% if e.projeto_pdf %}<a href="{% url 'emendas:detalhe' e.pk %}">Ver PDF</a>{% else %}<span class="hint">Sem PDF</span>{% endif %}
+  <td class="hide-m"><b>Projeto:</b> {% if e.projeto_pdf %}<a href="{% url 'emendas:detalhe' e.pk %}">Ver PDF</a>{% else %}<span class="hint">Sem PDF</span>{% endif %}
     <form method="post" enctype="multipart/form-data" action="{% url 'emendas:anexar_pdf' e.pk %}" style="margin-top:6px">{% csrf_token %}
       <label class="sr" for="pdf{{ e.pk }}">Arquivo PDF da emenda {{ e.numero }}</label>
       <input id="pdf{{ e.pk }}" type="file" name="projeto_pdf" accept="application/pdf,.pdf" required style="max-width:200px;min-height:36px;padding:4px">
-      <button class="btn small ghost" type="submit">{% if e.projeto_pdf %}Substituir{% else %}Anexar{% endif %}</button></form></td>
+      <button class="btn small ghost" type="submit">{% if e.projeto_pdf %}Substituir{% else %}Anexar{% endif %}</button></form>
+    <div style="margin-top:10px"><b>Lei aprovada:</b> {% if e.lei_pdf %}<a href="{% url 'emendas:detalhe' e.pk %}#tlei">Ver PDF</a>{% else %}<span class="hint">Sem PDF</span>{% endif %}</div>
+    <form method="post" enctype="multipart/form-data" action="{% url 'emendas:anexar_lei' e.pk %}" style="margin-top:6px">{% csrf_token %}
+      <label class="sr" for="lei{{ e.pk }}">Arquivo PDF da lei aprovada da emenda {{ e.numero }}</label>
+      <input id="lei{{ e.pk }}" type="file" name="lei_pdf" accept="application/pdf,.pdf" required style="max-width:200px;min-height:36px;padding:4px">
+      <button class="btn small ghost" type="submit">{% if e.lei_pdf %}Substituir lei{% else %}Anexar lei{% endif %}</button></form></td>
   <td><form method="post" action="{% url 'emendas:atualizar' e.pk %}" class="upd">{% csrf_token %}
       <label class="sr" for="sit{{ e.pk }}">Nova situação da emenda {{ e.numero }}</label>
       <select id="sit{{ e.pk }}" name="situacao">{% for v, r in situacoes %}<option value="{{ v }}" {% if v == e.situacao %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
