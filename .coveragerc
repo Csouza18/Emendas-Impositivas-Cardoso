@@ -1,0 +1,14 @@
+[run]
+source =
+    config
+    emendas
+omit =
+    */migrations/*
+    */tests/*
+    manage.py
+    config/asgi.py
+    config/wsgi.py
+
+[report]
+show_missing = True
+skip_covered = False
