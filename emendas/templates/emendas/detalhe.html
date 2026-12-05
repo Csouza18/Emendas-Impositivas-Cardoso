@@ -16,17 +16,9 @@
     <tr><th scope="row">Situação</th><td>{% include "emendas/_badge.html" with chave=emenda.situacao rotulo=emenda.get_situacao_display %}<div class="hint" style="margin-top:4px">Atualizada em {{ emenda.atualizado_em|date:"d/m/Y" }}</div></td></tr>
     {% if emenda.link_portal %}<tr><th scope="row">Portal da Câmara</th><td><a href="{{ emenda.link_portal }}" target="_blank" rel="noopener">Ver no portal oficial<span class="sr"> (abre em nova aba)</span></a></td></tr>{% endif %}
   </tbody></table></div>
-  <section class="card" aria-labelledby="tdoc">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-      <h2 id="tdoc" style="margin:0">Projeto da emenda</h2>
-      {% if emenda.projeto_pdf %}<div class="actions"><a class="btn small" href="{{ emenda.projeto_pdf.url }}" target="_blank" rel="noopener">Abrir em tela cheia<span class="sr"> (nova aba)</span></a><a class="btn small primary" href="{{ emenda.projeto_pdf.url }}" download>Baixar PDF</a></div>{% endif %}
-    </div>
-    {% if emenda.projeto_pdf %}
-      <iframe src="{{ emenda.projeto_pdf.url }}#view=FitH&navpanes=0" title="Projeto da emenda impositiva {{ emenda.numero }} em PDF" style="width:100%;height:75vh;min-height:480px;border:1px solid #ccc;border-radius:6px;background:#eee"></iframe>
-      <p class="hint">Se o documento não aparecer, use “Abrir em tela cheia” ou “Baixar PDF”.</p>
-    {% else %}
-      <div class="alert info" role="status">O projeto desta emenda ainda não foi anexado em PDF.</div>
-    {% endif %}
-  </section>
+  <div style="display:grid;gap:18px;align-content:start">
+  {% include "emendas/_documento.html" with arquivo=emenda.projeto_pdf ident="tdoc" titulo="Projeto da emenda" descricao="Projeto da emenda impositiva" vazio="O projeto desta emenda ainda não foi anexado em PDF." %}
+  {% include "emendas/_documento.html" with arquivo=emenda.lei_pdf ident="tlei" titulo="Lei aprovada" descricao="Lei aprovada da emenda impositiva" vazio="A lei aprovada ainda não foi anexada. Ela é publicada depois da votação do orçamento." %}
+  </div>
 </div>
 {% endblock %}

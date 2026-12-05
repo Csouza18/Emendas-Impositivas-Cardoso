@@ -47,7 +47,7 @@
   <td class="hide-m"><b>{{ e.beneficiario }}</b><div class="hint">{{ e.get_area_display }} · {{ e.finalidade }}</div></td>
   <td class="num">{{ e.valor|brl }}</td>
   <td>{% include "emendas/_badge.html" with chave=e.situacao rotulo=e.get_situacao_display %}</td>
-  <td><a class="btn small" href="{% url 'emendas:detalhe' e.pk %}">Ver detalhes<span class="sr"> da emenda {{ e.numero }}</span></a>{% if e.projeto_pdf %}<div class="hint" style="margin-top:4px">Projeto em PDF</div>{% endif %}</td>
+  <td><a class="btn small" href="{% url 'emendas:detalhe' e.pk %}">Ver detalhes<span class="sr"> da emenda {{ e.numero }}</span></a>{% if e.projeto_pdf %}<div class="hint" style="margin-top:4px">Projeto em PDF</div>{% endif %}{% if e.lei_pdf %}<div class="hint">Lei aprovada em PDF</div>{% endif %}</td>
 </tr>{% endfor %}
 </tbody><tfoot><tr><td colspan="3">Total {% if filtros_ativos %}filtrado{% else %}geral{% endif %}</td><td class="num">{{ total_valor|brl }}</td><td colspan="2"></td></tr></tfoot></table></div>
 <nav class="pager" aria-label="Paginação">

@@ -16,6 +16,7 @@ urlpatterns = [
     path("servidor/emendas/nova/", views.cadastrar, name="cadastrar"),
     path("servidor/emendas/<int:pk>/atualizar/", views.atualizar, name="atualizar"),
     path("servidor/emendas/<int:pk>/pdf/", views.anexar_pdf, name="anexar_pdf"),
+    path("servidor/emendas/<int:pk>/lei/", views.anexar_lei, name="anexar_lei"),
     path("servidor/usuarios/", views.usuarios, name="usuarios"),
     path("servidor/usuarios/<int:pk>/ativo/", views.alternar_ativo, name="alternar_ativo"),
     path("servidor/usuarios/<int:pk>/senha/", views.redefinir_senha, name="redefinir_senha"),
