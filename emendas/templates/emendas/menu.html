@@ -1,0 +1,16 @@
+{% extends "emendas/base.html" %}
+{% block titulo %}Menu{% endblock %}
+{% block icone %}<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>{% endblock %}
+{% block subtitulo %}<p class="who">Olá, {{ user.nome }}. Escolha o que você quer fazer.</p>{% endblock %}
+{% block conteudo %}
+<div class="menu">
+  <a class="tile primary" href="{% url 'emendas:cadastrar' %}"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Cadastrar emenda<small>Registrar uma nova emenda impositiva</small></a>
+  <a class="tile" href="{% url 'emendas:lista' %}"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Lista de emendas<small>Atualizar a situação e anexar o PDF</small></a>
+  <a class="tile" href="{% url 'emendas:painel' %}"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>Painel público<small>Ver como o cidadão consulta as emendas</small></a>
+  {% if user.eh_admin %}<a class="tile" href="{% url 'emendas:usuarios' %}"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/></svg>Usuários<small>Cadastrar servidores e controlar acessos</small></a>{% endif %}
+</div>
+<div class="card" style="margin-top:18px"><strong>Resumo das emendas cadastradas ({{ total }})</strong>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">{% for r in resumo %}{% include "emendas/_badge.html" with chave=r.chave rotulo=r.texto %}{% endfor %}</div>
+  <p class="hint" style="margin-top:10px">A sessão expira após 30 minutos sem uso.</p>
+</div>
+{% endblock %}

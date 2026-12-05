@@ -1,0 +1,59 @@
+{% extends "emendas/base.html" %}{% load formatos %}
+{% block titulo %}Painel público{% endblock %}
+{% block subtitulo %}<p class="who">Consulta pública das emendas parlamentares impositivas da Câmara Municipal de Cardoso, sem necessidade de login.{% if ultima_atualizacao %} Dados atualizados em {{ ultima_atualizacao|date:"d/m/Y" }}.{% endif %}</p>{% endblock %}
+{% block conteudo %}
+<section class="kpis" aria-label="Indicadores">
+  <div class="kpi"><div class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></div><div><div class="kv">{{ total_qtd }}</div><div class="kl">emendas{% if filtros_ativos %} no filtro{% endif %}</div></div></div>
+  <div class="kpi"><div class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/></svg></div><div><div class="kv">{{ qtd_vereadores }}</div><div class="kl">vereadores autores</div></div></div>
+  <div class="kpi"><div class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3v18M16.5 7.5c-.7-1.3-2.4-2-4.5-2-2.5 0-4.5 1.2-4.5 3.2 0 4.6 9 2.4 9 6.8 0 2-2 3.3-4.5 3.3-2.3 0-4-.8-4.8-2.3"/></svg></div><div><div class="kv">{{ total_valor|brl }}</div><div class="kl">valor total indicado</div></div></div>
+  <div class="kpi"><div class="ki" aria-hidden="true" style="background:#5b6575"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></svg></div><div><div class="kv">{{ qtd_nao_iniciadas }}</div><div class="kl">não iniciadas · {{ qtd_concluidas }} concluída(s) ({{ pct_concluido }}% do valor)</div></div></div>
+</section>
+
+<form class="card filters" style="margin-bottom:18px" method="get" role="search" aria-label="Filtrar emendas">
+  <div class="field"><label for="fv">Vereador</label><select id="fv" name="vereador"><option value="">Todos</option>{% for v in vereadores %}<option value="{{ v.pk }}" {% if filtros.vereador == v.pk|stringformat:"d" %}selected{% endif %}>{{ v.nome }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="fa">Área</label><select id="fa" name="area"><option value="">Todas</option>{% for v, r in areas %}<option value="{{ v }}" {% if filtros.area == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="fs">Situação</label><select id="fs" name="situacao"><option value="">Todas</option>{% for v, r in situacoes %}<option value="{{ v }}" {% if filtros.situacao == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="fb">Buscar</label><input id="fb" name="busca" value="{{ filtros.busca }}" placeholder="Beneficiário, finalidade ou nº"></div>
+  <div class="field" style="flex:0 0 auto;min-width:0"><label for="fo">Ordenar</label><select id="fo" name="ordem"><option value="numero" {% if filtros.ordem == 'numero' %}selected{% endif %}>Número</option><option value="valor" {% if filtros.ordem == 'valor' %}selected{% endif %}>Maior valor</option><option value="data" {% if filtros.ordem == 'data' %}selected{% endif %}>Data mais recente</option><option value="atualizado" {% if filtros.ordem == 'atualizado' %}selected{% endif %}>Atualização</option></select></div>
+  <button class="btn primary" type="submit">Filtrar</button>
+  <a class="btn ghost" href="{% url 'emendas:painel' %}">Limpar</a>
+</form>
+
+{% if total_qtd %}
+<section class="charts">
+  <figure class="card chart" style="margin:0"><h3>Emendas por vereador autor</h3>
+    {% for i in graf_vereador %}<div class="row"><div class="lab">{{ i.rotulo }}</div><div><div class="track"><div class="fill" style="width:{{ i.largura|stringformat:'s' }}%"></div></div><div class="val">{{ i.detalhe }}</div></div></div>{% endfor %}
+    <figcaption class="note">Emendas coletivas contam para cada vereador que as assina.</figcaption></figure>
+  <div style="display:grid;gap:16px">
+    <figure class="card chart" style="margin:0"><h3>Emendas por área</h3>
+      {% for i in graf_area %}<div class="row"><div class="lab">{{ i.rotulo }}</div><div><div class="track"><div class="fill" style="width:{{ i.largura|stringformat:'s' }}%"></div></div><div class="val">{{ i.detalhe }}</div></div></div>{% endfor %}</figure>
+    <figure class="card chart" style="margin:0"><h3>Situação da execução</h3>
+      {% for i in graf_situacao %}<div class="row"><div class="lab">{% include "emendas/_badge.html" with chave=i.chave rotulo=i.rotulo %}</div><div><div class="track"><div class="fill {{ i.chave }}" style="width:{{ i.largura|stringformat:'s' }}%"></div></div><div class="val">{{ i.detalhe }}</div></div></div>{% endfor %}
+      <figcaption class="note">Cada situação é indicada por texto, símbolo e cor.</figcaption></figure>
+  </div>
+</section>
+{% endif %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+  <p class="sub" style="margin:0" role="status">{{ total_qtd }} emenda(s) encontrada(s) · Total: {{ total_valor|brl }}</p>
+  {% if total_qtd %}<a class="btn" href="{% url 'emendas:exportar_csv' %}?{{ parametros }}">Baixar dados (CSV)</a>{% endif %}
+</div>
+{% if not total_qtd %}<div class="card">Nenhuma emenda encontrada com esses filtros. <a href="{% url 'emendas:painel' %}">Limpar filtros</a></div>{% else %}
+<div class="tablebox"><table><caption class="sr">Lista de emendas impositivas</caption>
+<thead><tr><th>Nº / Data</th><th>Autor(es)</th><th class="hide-m">Beneficiário e finalidade</th><th class="num">Valor</th><th>Situação</th><th>Detalhes</th></tr></thead><tbody>
+{% for e in pagina %}<tr>
+  <td style="white-space:nowrap"><b>{{ e.numero }}</b><div class="hint">{{ e.data_apresentacao|date:"d/m/Y" }}</div></td>
+  <td>{% for a in e.autores.all %}{{ a.nome }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if e.autores.all|length > 1 %}<div class="hint">Autoria coletiva</div>{% endif %}</td>
+  <td class="hide-m"><b>{{ e.beneficiario }}</b><div class="hint">{{ e.get_area_display }} · {{ e.finalidade }}</div></td>
+  <td class="num">{{ e.valor|brl }}</td>
+  <td>{% include "emendas/_badge.html" with chave=e.situacao rotulo=e.get_situacao_display %}</td>
+  <td><a class="btn small" href="{% url 'emendas:detalhe' e.pk %}">Ver detalhes<span class="sr"> da emenda {{ e.numero }}</span></a>{% if e.projeto_pdf %}<div class="hint" style="margin-top:4px">Projeto em PDF</div>{% endif %}</td>
+</tr>{% endfor %}
+</tbody><tfoot><tr><td colspan="3">Total {% if filtros_ativos %}filtrado{% else %}geral{% endif %}</td><td class="num">{{ total_valor|brl }}</td><td colspan="2"></td></tr></tfoot></table></div>
+<nav class="pager" aria-label="Paginação">
+  {% if pagina.has_previous %}<a class="btn small ghost" href="?{{ parametros }}&pagina={{ pagina.previous_page_number }}" aria-label="Página anterior">‹</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="btn small ghost" href="?{{ parametros }}&pagina={{ pagina.next_page_number }}" aria-label="Próxima página">›</a>{% endif %}
+</nav>{% endif %}
+<p class="hint" style="margin-top:14px">Fonte dos dados iniciais: <a href="https://camaracardoso.sp.gov.br/?pag=T0RnPU9EZz1PVEU9T0dFPU9UYz1PVEE9T0dFPU9UZz1PV009&idtipo=103&tipo_documento=&ano=2026" target="_blank" rel="noopener">Portal da Câmara Municipal de Cardoso – Emendas Impositivas</a> e documentos oficiais de cada emenda.</p>
+{% endblock %}

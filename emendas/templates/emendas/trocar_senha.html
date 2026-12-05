@@ -1,0 +1,14 @@
+{% extends "emendas/base.html" %}
+{% block titulo %}Senha{% endblock %}
+{% block icone %}<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{% endblock %}
+{% block cabecalho %}{% if obrigatoria %}Crie sua senha{% else %}Alterar minha senha{% endif %}{% endblock %}
+{% block subtitulo %}<p class="who">{% if obrigatoria %}Você entrou com uma senha provisória. Para continuar, crie uma senha própria.{% else %}Troque sua senha sempre que achar necessário.{% endif %}</p>{% endblock %}
+{% block conteudo %}
+<form class="form login" style="grid-template-columns:1fr" method="post" novalidate>{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field"><label for="{{ form.old_password.id_for_label }}">{% if obrigatoria %}Senha provisória{% else %}Senha atual{% endif %} <span class="req">*</span></label>{{ form.old_password }}{{ form.old_password.errors }}</div>
+  <div class="field"><label for="{{ form.new_password1.id_for_label }}">Nova senha <span class="req">*</span></label>{{ form.new_password1 }}<div class="hint">Mínimo de 8 caracteres, diferente da atual, não pode ser só números nem parecida com o nome ou o e-mail.</div>{{ form.new_password1.errors }}</div>
+  <div class="field"><label for="{{ form.new_password2.id_for_label }}">Confirmar nova senha <span class="req">*</span></label>{{ form.new_password2 }}{{ form.new_password2.errors }}</div>
+  <div class="actions"><button class="btn primary" type="submit">Salvar nova senha</button>{% if not obrigatoria %}<a class="btn ghost" href="{% url 'emendas:menu' %}">Cancelar</a>{% endif %}</div>
+</form>
+{% endblock %}

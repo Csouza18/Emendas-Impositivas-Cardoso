@@ -1,0 +1,4 @@
+{% extends "emendas/base.html" %}
+{% block titulo %}Página não encontrada{% endblock %}
+{% block cabecalho %}Página não encontrada{% endblock %}
+{% block conteudo %}<div class="card" style="text-align:center;padding:40px 20px"><p class="sub">O endereço acessado não existe.</p><a class="btn primary" href="{% url 'emendas:painel' %}">Ir para o painel público</a></div>{% endblock %}
