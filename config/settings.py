@@ -70,10 +70,12 @@ else:
         }
     }
 
+AUTH_USER_MODEL = "emendas.Usuario"
+
 # Senhas: PBKDF2-SHA256 com salt (padrão do Django) e validadores de força (RNF01).
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-     },
+     "OPTIONS": {"user_attributes": ("email", "nome")}},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
