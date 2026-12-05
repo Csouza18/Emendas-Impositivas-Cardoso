@@ -1,0 +1,33 @@
+{% extends "emendas/base.html" %}
+{% block titulo %}Usuários{% endblock %}
+{% block icone %}<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/></svg>{% endblock %}
+{% block cabecalho %}Usuários do sistema{% endblock %}
+{% block subtitulo %}<p class="who">Somente o administrador cadastra servidores e controla quem pode acessar a área interna.</p>{% endblock %}
+{% block conteudo %}
+<div class="split">
+  <form class="form" method="post" novalidate>{% csrf_token %}
+    <h3>Novo usuário</h3>
+    {{ form.non_field_errors }}
+    <div class="field"><label for="{{ form.nome.id_for_label }}">Nome completo <span class="req">*</span></label>{{ form.nome }}{{ form.nome.errors }}</div>
+    <div class="field"><label for="{{ form.email.id_for_label }}">E-mail <span class="req">*</span></label>{{ form.email }}{{ form.email.errors }}</div>
+    <div class="field"><label for="{{ form.perfil.id_for_label }}">Perfil de acesso <span class="req">*</span></label>{{ form.perfil }}<div class="hint">Servidor cadastra e atualiza emendas. Administrador também gerencia usuários.</div>{{ form.perfil.errors }}</div>
+    <div class="field"><label for="{{ form.senha1.id_for_label }}">Senha provisória <span class="req">*</span></label>{{ form.senha1 }}<div class="hint">Mínimo de 8 caracteres, não pode ser só números nem parecida com o nome ou o e-mail. No primeiro acesso, a pessoa cria uma senha própria.</div>{{ form.senha1.errors }}</div>
+    <div class="field"><label for="{{ form.senha2.id_for_label }}">Confirmar senha <span class="req">*</span></label>{{ form.senha2 }}{{ form.senha2.errors }}</div>
+    <button class="btn primary" type="submit">Cadastrar usuário</button>
+    <p class="hint" style="margin-top:10px">A senha é guardada apenas como hash PBKDF2-SHA256 com salt.</p>
+  </form>
+  <div class="tablebox"><table><caption>{{ usuarios|length }} usuário(s) cadastrado(s)</caption>
+  <thead><tr><th>Nome</th><th class="hide-m">E-mail</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+  {% for u in usuarios %}<tr>
+    <td>{{ u.nome }}<div class="hint">Último acesso: {% if u.last_login %}{{ u.last_login|date:"d/m/Y H:i" }}{% else %}nunca{% endif %}</div></td>
+    <td class="hide-m">{{ u.email }}</td>
+    <td><span class="badge {% if u.eh_admin %}p-admin{% else %}p-servidor{% endif %}">{{ u.get_perfil_display }}</span></td>
+    <td><span class="badge {% if u.is_active %}p-ativo{% else %}p-inativo{% endif %}">{% if u.is_active %}✓ Ativo{% else %}⊘ Inativo{% endif %}</span>{% if u.trocar_senha %}<div class="hint" style="margin-top:4px">Senha provisória – troca pendente</div>{% endif %}</td>
+    <td>{% if u == user %}<span class="hint">Você</span>{% else %}
+      <form method="post" action="{% url 'emendas:alternar_ativo' u.pk %}" style="margin-bottom:6px">{% csrf_token %}<button class="btn small {% if u.is_active %}ghost{% endif %}" type="submit">{% if u.is_active %}Desativar{% else %}Reativar{% endif %}</button></form>
+      <form method="post" action="{% url 'emendas:redefinir_senha' u.pk %}" class="upd">{% csrf_token %}<label class="sr" for="rs{{ u.pk }}">Nova senha provisória para {{ u.nome }}</label><input id="rs{{ u.pk }}" type="password" name="senha" placeholder="Nova senha provisória" autocomplete="new-password" style="max-width:190px"><button class="btn small ghost" type="submit">Redefinir senha</button></form>
+    {% endif %}</td>
+  </tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

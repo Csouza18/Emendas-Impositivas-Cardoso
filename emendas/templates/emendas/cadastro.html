@@ -1,0 +1,22 @@
+{% extends "emendas/base.html" %}
+{% block titulo %}Cadastrar emenda{% endblock %}
+{% block icone %}<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>{% endblock %}
+{% block cabecalho %}Cadastrar emenda{% endblock %}
+{% block subtitulo %}<p class="who">Campos com <span class="req">*</span> são obrigatórios.</p>{% endblock %}
+{% block conteudo %}
+<form method="post" enctype="multipart/form-data" novalidate class="form" style="max-width:860px">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field"><label for="{{ form.exercicio.id_for_label }}">Exercício (ano da LOA) <span class="req">*</span></label>{{ form.exercicio }}{{ form.exercicio.errors }}</div>
+  <div class="field"><label for="{{ form.numero.id_for_label }}">Número da emenda <span class="req">*</span></label>{{ form.numero }}{{ form.numero.errors }}</div>
+  <fieldset class="field full" style="border:1px solid #999;border-radius:6px;padding:10px 12px"><legend style="font-weight:600;padding:0 4px">Vereador(es) autor(es) <span class="req">*</span></legend>
+    <div class="autores">{% for opcao in form.autores %}<label for="{{ opcao.id_for_label }}">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}</div>
+    <div class="hint">Marque mais de um nome quando a emenda for de autoria coletiva.</div>{{ form.autores.errors }}</fieldset>
+  <div class="field"><label for="{{ form.valor.id_for_label }}">Valor (R$) <span class="req">*</span></label>{{ form.valor }}{{ form.valor.errors }}</div>
+  <div class="field"><label for="{{ form.area.id_for_label }}">Área <span class="req">*</span></label>{{ form.area }}{{ form.area.errors }}</div>
+  <div class="field full"><label for="{{ form.beneficiario.id_for_label }}">Beneficiário <span class="req">*</span></label>{{ form.beneficiario }}{{ form.beneficiario.errors }}</div>
+  <div class="field full"><label for="{{ form.finalidade.id_for_label }}">Finalidade <span class="req">*</span></label>{{ form.finalidade }}<div class="hint">Até 300 caracteres.</div>{{ form.finalidade.errors }}</div>
+  <div class="field"><label for="{{ form.situacao.id_for_label }}">Situação da execução <span class="req">*</span></label>{{ form.situacao }}{{ form.situacao.errors }}</div>
+  <div class="field"><label for="{{ form.projeto_pdf.id_for_label }}">Projeto da emenda (PDF)</label>{{ form.projeto_pdf }}<div class="hint">Documento oficial assinado, até 40 MB. Fica disponível no painel público.</div>{{ form.projeto_pdf.errors }}</div>
+  <div class="full actions"><button class="btn primary" type="submit">Salvar emenda</button><a class="btn ghost" href="{% url 'emendas:menu' %}">Cancelar</a></div>
+</form>
+{% endblock %}

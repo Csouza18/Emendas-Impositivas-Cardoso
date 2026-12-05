@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block titulo %}Emendas Impositivas{% endblock %} - Câmara Municipal de Cardoso</title>
+<link rel="stylesheet" href="{% static 'emendas/estilo.css' %}">
+</head>
+<body>
+<header class="top"><div class="in bar">
+  <a class="logo" href="{% url 'emendas:painel' %}" aria-label="Câmara Municipal de Cardoso - painel público"><div class="l1">Câmara Municipal de</div><div class="l2">Cardoso</div></a>
+  <nav class="nav" aria-label="Navegação principal">
+  {% if user.is_authenticated %}
+    <span class="userbox">{{ user.nome }}<br><b>{% if user.trocar_senha %}Senha provisória{% else %}{{ user.get_perfil_display }}{% endif %}</b></span>
+    {% if not user.trocar_senha %}
+      <a class="toplink {% if ativo == 'menu' %}on{% endif %}" href="{% url 'emendas:menu' %}">Menu</a>
+      <a class="toplink {% if ativo == 'painel' %}on{% endif %}" href="{% url 'emendas:painel' %}">Painel público</a>
+      {% if user.eh_admin %}<a class="toplink {% if ativo == 'usuarios' %}on{% endif %}" href="{% url 'emendas:usuarios' %}">Usuários</a>{% endif %}
+      <a class="toplink {% if ativo == 'senha' %}on{% endif %}" href="{% url 'emendas:trocar_senha' %}">Minha senha</a>
+    {% endif %}
+    <form class="inline" method="post" action="{% url 'emendas:sair' %}">{% csrf_token %}<button class="toplink" type="submit">Sair</button></form>
+  {% else %}
+    <a class="toplink {% if ativo == 'painel' %}on{% endif %}" href="{% url 'emendas:painel' %}">Painel público</a>
+    <a class="toplink {% if ativo == 'entrar' %}on{% endif %}" href="{% url 'emendas:entrar' %}">Área do servidor</a>
+  {% endif %}
+  </nav>
+</div></header>
+<div class="in">
+  <div class="ptitle"><div class="ib" aria-hidden="true">{% block icone %}<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>{% endblock %}</div><h1>{% block cabecalho %}Emendas Impositivas{% endblock %}</h1></div>
+  {% block subtitulo %}{% endblock %}
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="alert {% if m.tags == 'error' %}bad{% elif m.tags == 'success' %}ok{% else %}info{% endif %}" role="{% if m.tags == 'error' %}alert{% else %}status{% endif %}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+</div>
+<main class="in">{% block conteudo %}{% endblock %}</main>
+<footer><div class="in">
+<p><span class="ic">&#9742;</span>Telefone: (17) 3466-3219</p>
+<p><span class="ic">&#9993;</span>E-mail: camara@camaracardoso.sp.gov.br</p>
+<p><span class="ic">&#9873;</span>Endereço: Rua Angelo Moretin, 1753 - Centro - Cardoso/SP</p>
+<p><span class="ic">&#9719;</span>Atendimento: segunda a sexta-feira, das 09:00 às 17:00</p>
+<div class="copy"><span>MVP acadêmico – Projeto de Software · ADS UNIFRAN · Carol de Souza</span><span>Dados das emendas: portal e documentos oficiais da Câmara</span></div>
+</div></footer>
+</body>
+</html>
