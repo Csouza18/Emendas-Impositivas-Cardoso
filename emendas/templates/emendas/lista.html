@@ -11,7 +11,12 @@
   <td style="white-space:nowrap"><b>{{ e.numero }}</b><div class="hint">LOA {{ e.exercicio }}</div></td>
   <td>{% for a in e.autores.all %}{{ a.nome }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
   <td class="num">{{ e.valor|brl }}</td>
-  <td>{% include "emendas/_badge.html" with chave=e.situacao rotulo=e.get_situacao_display %}<div class="hint">Atualizada em {{ e.atualizado_em|date:"d/m/Y" }}</div></td>
+  <td>{% include "emendas/_badge.html" with chave=e.situacao rotulo=e.get_situacao_display %}<div class="hint">Atualizada em {{ e.atualizado_em|date:"d/m/Y" }}</div>
+    {% if e.sugestao_situacao %}<div class="alert info" role="status" style="display:block;max-width:270px;margin-top:8px;padding:8px 10px;font-weight:400">
+      <b>Sugestão automática:</b> mudar para "{{ e.get_sugestao_situacao_display }}".<div class="hint" style="margin:4px 0">{{ e.sugestao_motivo }}</div>
+      <form method="post" action="{% url 'emendas:decidir_sugestao' e.pk %}" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">{% csrf_token %}
+        <button class="btn small primary" type="submit" name="acao" value="aplicar">Aplicar</button>
+        <button class="btn small ghost" type="submit" name="acao" value="ignorar">Ignorar</button></form></div>{% endif %}</td>
   <td class="hide-m"><b>Projeto:</b> {% if e.projeto_pdf %}<a href="{% url 'emendas:detalhe' e.pk %}">Ver PDF</a>{% else %}<span class="hint">Sem PDF</span>{% endif %}
     <form method="post" enctype="multipart/form-data" action="{% url 'emendas:anexar_pdf' e.pk %}" style="margin-top:6px">{% csrf_token %}
       <label class="sr" for="pdf{{ e.pk }}">Arquivo PDF da emenda {{ e.numero }}</label>
@@ -25,6 +30,8 @@
   <td><form method="post" action="{% url 'emendas:atualizar' e.pk %}" class="upd">{% csrf_token %}
       <label class="sr" for="sit{{ e.pk }}">Nova situação da emenda {{ e.numero }}</label>
       <select id="sit{{ e.pk }}" name="situacao">{% for v, r in situacoes %}<option value="{{ v }}" {% if v == e.situacao %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      <label class="hint" for="dot{{ e.pk }}" style="display:block;margin-top:6px">Dotação orçamentária</label>
+      <input id="dot{{ e.pk }}" name="dotacao" value="{{ e.dotacao }}" maxlength="160" placeholder="Funcional, natureza e ficha" style="min-height:36px;padding:4px 6px;max-width:220px">
       <button class="btn primary small" type="submit">Salvar</button></form></td>
 </tr>{% empty %}<tr><td colspan="6">Nenhuma emenda cadastrada.</td></tr>{% endfor %}
 </tbody></table></div>

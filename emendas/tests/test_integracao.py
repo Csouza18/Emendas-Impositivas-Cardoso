@@ -9,7 +9,7 @@ from django.urls import reverse
 
 from emendas.models import Emenda, Usuario
 
-from .utilitarios import SENHA, criar_emenda, criar_usuario, criar_vereador, pdf
+from .utilitarios import SENHA, criar_emenda, criar_usuario, criar_vereador, pdf, pdf_com_texto
 
 MEDIA_TESTE = tempfile.mkdtemp()
 
@@ -198,6 +198,34 @@ class CadastroEmendaTests(BaseIntegracao):
         resposta = self.client.get(reverse("emendas:detalhe", args=[emenda.pk]))
         self.assertContains(resposta, "Lei aprovada da emenda impositiva")
         self.assertContains(resposta, emenda.lei_pdf.url)
+
+    def test_anexar_lei_gera_sugestao_e_servidor_aplica(self):
+        emenda = criar_emenda(numero="0003-2026")
+        arquivo = pdf_com_texto("LEI No 3.890, DE 15 DE DEZEMBRO DE 2026", "Emenda Impositiva no 03 incluida.", nome="lei.pdf")
+        self.client.post(reverse("emendas:anexar_lei", args=[emenda.pk]), {"lei_pdf": arquivo})
+        emenda.refresh_from_db()
+        self.assertEqual(emenda.lei_numero, "3.890")
+        self.assertEqual(emenda.sugestao_situacao, Emenda.Situacao.APROVADA)
+        self.assertEqual(emenda.situacao, Emenda.Situacao.NAO_INICIADA)  # nada muda sem confirmação
+        self.assertContains(self.client.get(reverse("emendas:lista")), "Sugestão automática")
+        self.client.post(reverse("emendas:decidir_sugestao", args=[emenda.pk]), {"acao": "aplicar"})
+        emenda.refresh_from_db()
+        self.assertEqual(emenda.situacao, Emenda.Situacao.APROVADA)
+        self.assertEqual(emenda.sugestao_situacao, "")
+
+    def test_servidor_pode_ignorar_sugestao(self):
+        emenda = criar_emenda(sugestao_situacao=Emenda.Situacao.APROVADA, sugestao_motivo="teste")
+        self.client.post(reverse("emendas:decidir_sugestao", args=[emenda.pk]), {"acao": "ignorar"})
+        emenda.refresh_from_db()
+        self.assertEqual(emenda.situacao, Emenda.Situacao.NAO_INICIADA)
+        self.assertEqual(emenda.sugestao_situacao, "")
+
+    def test_salva_dotacao_pela_lista(self):
+        emenda = criar_emenda()
+        self.client.post(reverse("emendas:atualizar", args=[emenda.pk]), {"situacao": "naoiniciada", "dotacao": "10.301.0010.2.015 - 4.4.90.52 - Ficha 123"})
+        emenda.refresh_from_db()
+        self.assertEqual(emenda.dotacao, "10.301.0010.2.015 - 4.4.90.52 - Ficha 123")
+        self.assertContains(self.client.get(reverse("emendas:detalhe", args=[emenda.pk])), "Ficha 123")
 
     def test_atualizacao_exige_post(self):
         emenda = criar_emenda()

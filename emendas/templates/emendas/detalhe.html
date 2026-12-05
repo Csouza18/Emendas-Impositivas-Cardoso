@@ -12,6 +12,8 @@
     <tr><th scope="row">Área</th><td>{{ emenda.get_area_display }}</td></tr>
     <tr><th scope="row">Beneficiário</th><td>{{ emenda.beneficiario }}</td></tr>
     <tr><th scope="row">Finalidade</th><td>{{ emenda.finalidade }}</td></tr>
+    {% if emenda.dotacao %}<tr><th scope="row">Dotação</th><td>{{ emenda.dotacao }}</td></tr>{% endif %}
+    {% if emenda.lei_numero %}<tr><th scope="row">Lei aprovada</th><td>Lei nº {{ emenda.lei_numero }}</td></tr>{% endif %}
     <tr><th scope="row">Valor</th><td><b>{{ emenda.valor|brl }}</b></td></tr>
     <tr><th scope="row">Situação</th><td>{% include "emendas/_badge.html" with chave=emenda.situacao rotulo=emenda.get_situacao_display %}<div class="hint" style="margin-top:4px">Atualizada em {{ emenda.atualizado_em|date:"d/m/Y" }}</div></td></tr>
     {% if emenda.link_portal %}<tr><th scope="row">Portal da Câmara</th><td><a href="{{ emenda.link_portal }}" target="_blank" rel="noopener">Ver no portal oficial<span class="sr"> (abre em nova aba)</span></a></td></tr>{% endif %}

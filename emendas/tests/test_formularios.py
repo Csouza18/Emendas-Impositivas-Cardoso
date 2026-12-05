@@ -52,7 +52,7 @@ class EmendaFormTests(TestCase):
         self.assertIn("Esta emenda já está cadastrada neste exercício.", form.errors["numero"])
 
     def test_situacao_fora_da_lista(self):
-        form = EmendaForm(self.dados(situacao="aprovada"))
+        form = EmendaForm(self.dados(situacao="arquivada"))
         self.assertFalse(form.is_valid())
         self.assertIn("situacao", form.errors)
 

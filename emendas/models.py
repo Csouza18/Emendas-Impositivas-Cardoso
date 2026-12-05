@@ -96,6 +96,7 @@ class Emenda(models.Model):
 
     class Situacao(models.TextChoices):
         NAO_INICIADA = "naoiniciada", "Não iniciada"
+        APROVADA = "aprovada", "Aprovada"
         EM_EXECUCAO = "execucao", "Em execução"
         CONCLUIDA = "concluida", "Concluída"
         IMPEDIDA = "impedida", "Impedida"
@@ -134,6 +135,17 @@ class Emenda(models.Model):
         "lei aprovada (PDF)", upload_to="emendas/leis/", blank=True, validators=[validar_pdf],
         help_text="Lei orçamentária aprovada com a emenda, anexada depois da votação.",
     )
+    lei_numero = models.CharField("número da lei aprovada", max_length=40, blank=True)
+    dotacao = models.CharField(
+        "dotação orçamentária",
+        max_length=160,
+        blank=True,
+        help_text="Classificação da despesa no orçamento (ex.: funcional programática, natureza e ficha).",
+    )
+    sugestao_situacao = models.CharField(
+        "situação sugerida pela leitura de documento", max_length=12, choices=Situacao.choices, blank=True
+    )
+    sugestao_motivo = models.CharField("motivo da sugestão", max_length=300, blank=True)
     id_portal = models.PositiveIntegerField("código no portal da Câmara", null=True, blank=True)
     registrado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL,

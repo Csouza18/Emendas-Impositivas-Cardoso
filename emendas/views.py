@@ -24,6 +24,7 @@ from .forms import (
     RedefinirSenhaForm,
     UsuarioCriarForm,
 )
+from .leitor_pdf import analisar_lei, extrair_texto
 from .models import Emenda, Usuario, Vereador
 from .permissoes import somente_admin
 
@@ -254,6 +255,10 @@ def atualizar(request, pk):
     emenda.situacao = form.cleaned_data["situacao"]
     if form.cleaned_data["valor"]:
         emenda.valor = form.cleaned_data["valor"]
+    if "dotacao" in request.POST:
+        emenda.dotacao = form.cleaned_data["dotacao"].strip()
+    if emenda.sugestao_situacao == emenda.situacao:
+        emenda.sugestao_situacao, emenda.sugestao_motivo = "", ""
     emenda.registrado_por = request.user
     emenda.save()
     messages.success(request, f'Emenda {emenda.numero} atualizada para "{emenda.get_situacao_display()}".')
@@ -279,10 +284,37 @@ def anexar_lei(request, pk):
     emenda = get_object_or_404(Emenda, pk=pk)
     form = AnexarLeiForm(request.POST, request.FILES, instance=emenda)
     if form.is_valid():
-        form.save()
+        emenda = form.save(commit=False)
+        numero_lei, sugestao, motivo = analisar_lei(extrair_texto(emenda.lei_pdf), emenda)
+        emenda.lei_numero = numero_lei
+        emenda.sugestao_situacao, emenda.sugestao_motivo = sugestao, motivo
+        emenda.save()
         messages.success(request, f"Lei aprovada da emenda {emenda.numero} anexada. Já está disponível no painel público.")
+        if sugestao:
+            messages.info(request, f"Emenda {emenda.numero}: {motivo} Sugestão: mudar a situação para \"Aprovada\". Confirme na lista.")
+        else:
+            messages.info(request, f"Emenda {emenda.numero}: {motivo}")
     else:
         messages.error(request, f"Emenda {emenda.numero}: {form.errors['lei_pdf'][0]}")
+    return redirect("emendas:lista")
+
+
+@login_required
+@require_POST
+def decidir_sugestao(request, pk):
+    """Aplica ou descarta a situação sugerida pela leitura automática do documento."""
+    emenda = get_object_or_404(Emenda, pk=pk)
+    if not emenda.sugestao_situacao:
+        messages.info(request, f"Emenda {emenda.numero}: não há sugestão pendente.")
+        return redirect("emendas:lista")
+    if request.POST.get("acao") == "aplicar":
+        emenda.situacao = emenda.sugestao_situacao
+        emenda.registrado_por = request.user
+        messages.success(request, f'Emenda {emenda.numero} atualizada para "{emenda.get_situacao_display()}" a partir da leitura do documento.')
+    else:
+        messages.info(request, f"Sugestão da emenda {emenda.numero} descartada.")
+    emenda.sugestao_situacao, emenda.sugestao_motivo = "", ""
+    emenda.save()
     return redirect("emendas:lista")
 
 
