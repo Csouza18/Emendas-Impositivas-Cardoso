@@ -32,7 +32,7 @@ class EmendaForm(forms.ModelForm):
 
     class Meta:
         model = Emenda
-        fields = ["exercicio", "numero", "autores", "valor", "area", "beneficiario", "finalidade", "situacao", "projeto_pdf", "lei_pdf"]
+        fields = ["exercicio", "numero", "autores", "valor", "area", "beneficiario", "finalidade", "situacao", "dotacao", "projeto_pdf", "lei_pdf"]
         widgets = {
             "autores": forms.CheckboxSelectMultiple,
             "numero": forms.TextInput(attrs={"placeholder": "Ex.: 0010-2026"}),
@@ -40,6 +40,7 @@ class EmendaForm(forms.ModelForm):
             "finalidade": forms.Textarea(attrs={"rows": 3, "maxlength": 300}),
             "projeto_pdf": forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
             "lei_pdf": forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
+            "dotacao": forms.TextInput(attrs={"placeholder": "Ex.: 10.301.0010.2.015 – 4.4.90.52 – Ficha 123"}),
         }
         error_messages = {
             "autores": {"required": "Marque pelo menos um vereador autor."},
@@ -76,6 +77,7 @@ class AtualizarEmendaForm(forms.Form):
 
     situacao = forms.ChoiceField(label="Situação da execução", choices=Emenda.Situacao.choices)
     valor = forms.CharField(label="Valor (R$)", required=False)
+    dotacao = forms.CharField(label="Dotação orçamentária", required=False, max_length=160)
 
     def clean_valor(self):
         texto = self.cleaned_data.get("valor")
