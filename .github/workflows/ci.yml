@@ -21,7 +21,7 @@ jobs:
           cache: pip
 
       - name: Instalar dependências
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt coverage
 
       - name: Verificar configuração do Django
         run: python manage.py check
@@ -29,5 +29,8 @@ jobs:
       - name: Conferir se as migrações estão atualizadas
         run: python manage.py makemigrations --check --dry-run
 
-      - name: Rodar testes unitários e de integração
-        run: python manage.py test --verbosity 2
+      - name: Rodar testes unitários e de integração (com cobertura)
+        run: coverage run manage.py test --verbosity 2
+
+      - name: Relatório de cobertura de testes
+        run: coverage report -m
